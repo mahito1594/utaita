@@ -1,3 +1,4 @@
+import Bell from "@lucide/solid/icons/bell";
 import {
   createRouter,
   defineRoutes,
@@ -16,6 +17,8 @@ import {
   takeSignInLanding,
 } from "../entities/session/session";
 import { statusPath } from "../entities/status/url";
+import { NotificationsPage } from "../pages/notifications/NotificationsPage";
+import { NOTIFICATIONS_PATH } from "../pages/notifications/path";
 import { FollowList } from "../pages/profile/FollowList";
 import { followers, following } from "../pages/profile/follow-list";
 import { ProfilePage, ProfilePosts } from "../pages/profile/ProfilePage";
@@ -40,6 +43,7 @@ import { TimelinePage } from "../pages/timeline/TimelinePage";
 import { TimelineShell } from "../pages/timeline/TimelineShell";
 import { bubble, federated, home, local } from "../pages/timeline/timelines";
 import { ErrorCard } from "../ui/ErrorCard";
+import { ghostIconButton } from "../ui/ghost-icon-button";
 import { outlineButton } from "../ui/outline-button";
 import { LoginScreen } from "./LoginScreen";
 import { OAuthCallback } from "./OAuthCallback";
@@ -77,12 +81,22 @@ const column = { maxWidth: { md: "600px" }, mx: "auto", px: "4" } as const;
 
 // Where the gate screen itself can be showing: the paths the gate stands on
 // — the timelines' own, taken from the definitions the routes below are built
-// from so the two cannot drift apart — and the callback, which renders that
-// same screen when the return leg fails (OAuthCallback.tsx).
+// from so the two cannot drift apart, and the notifications page — and the
+// callback, which renders that same screen when the return leg fails
+// (OAuthCallback.tsx).
 const gateScreenPaths: ReadonlySet<string> = new Set([
   REDIRECT_PATH,
+  NOTIFICATIONS_PATH,
   ...[home, local, bubble, federated].map((timeline) => timeline.path),
 ]);
+
+// The header's bell: muted until it is the current page, which the router
+// marks with `aria-current="page"` on an exact match, as it does for the
+// timeline tabs (TimelineShell.tsx).
+const bellLink = css({
+  color: "text.muted",
+  "&[aria-current=page]": { color: "accent.default" },
+});
 
 // Logging out is a data boundary (ADR-0015): an ungated page stays mounted with
 // what it fetched under the token, so re-read the document — without waiting
@@ -135,21 +149,30 @@ const Layout = (props: ParentProps) => {
               utaita
             </a>
           </h1>
-          <Show when={authenticated()}>
-            <button
-              type="button"
-              onClick={signOut}
-              class={cx(
-                outlineButton({ tone: "neutral" }),
-                css({ color: "text.muted" }),
-              )}
-            >
-              Log out
-            </button>
-          </Show>
-          <Show when={!authenticated() && !onGateScreen()}>
-            <SignInButton />
-          </Show>
+          <div class={css({ display: "flex", alignItems: "center", gap: "2" })}>
+            <Show when={authenticated()}>
+              <a
+                href={NOTIFICATIONS_PATH}
+                aria-label="Notifications"
+                class={cx(ghostIconButton, bellLink)}
+              >
+                <Bell size={20} aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={signOut}
+                class={cx(
+                  outlineButton({ tone: "neutral" }),
+                  css({ color: "text.muted" }),
+                )}
+              >
+                Log out
+              </button>
+            </Show>
+            <Show when={!authenticated() && !onGateScreen()}>
+              <SignInButton />
+            </Show>
+          </div>
         </div>
       </header>
       <main class={css({ ...column, py: "4" })}>
@@ -269,6 +292,9 @@ const Router = createRouter({
                 { path: federated.path, component: FederatedTimelinePage },
               ],
             },
+            // The reader's own notifications: personal, so behind the gate
+            // (ADR-0015), and retained so Back lands on the same rows.
+            { path: NOTIFICATIONS_PATH, component: NotificationsPage },
           ],
         },
         // The URL shape is profilePath's (src/entities/status/mention.ts),

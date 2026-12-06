@@ -14,7 +14,10 @@ import {
 import { css, cx } from "../../../styled-system/css";
 import type { ApiError } from "../../api/client";
 import { claimRetentionFrame } from "../../entities/retention/retention";
-import { failureMessage } from "../../entities/session/failure-message";
+import {
+  failureMessage,
+  failureMessageIfAny,
+} from "../../entities/session/failure-message";
 import { SignInButton } from "../../entities/session/SignInButton";
 import { authenticated, offersSignIn } from "../../entities/session/session";
 import { StatusCard } from "../../entities/status/StatusCard";
@@ -117,12 +120,8 @@ const endOfPostsRow = css({
 
 // Failures of older-page fetches, worded here where the session is known and
 // handed to the ui sentinel as text. FollowList.tsx shares it.
-export const olderFailure = (
-  error: ApiError | undefined,
-): string | undefined =>
-  error === undefined
-    ? undefined
-    : failureMessage(error, "older posts", authenticated());
+export const olderFailure = (error: ApiError | undefined): string | undefined =>
+  failureMessageIfAny(error, "older posts", authenticated());
 
 /**
  * The pinned posts an account chose to open its Posts tab with, above the

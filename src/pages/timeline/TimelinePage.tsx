@@ -14,7 +14,10 @@ import {
   createSegmentStore,
   type SegmentSnapshot,
 } from "../../entities/segments/segment-store";
-import { failureMessage } from "../../entities/session/failure-message";
+import {
+  failureMessage,
+  failureMessageIfAny,
+} from "../../entities/session/failure-message";
 import { authenticated } from "../../entities/session/session";
 import { StatusCard } from "../../entities/status/StatusCard";
 import type { Status } from "../../entities/status/types";
@@ -105,9 +108,7 @@ const RefreshError = (props: { error: ApiError }) => (
 // Failures of older-page fetches (gap fill and infinite scroll) are worded
 // here, where the session is known, and handed to the ui rows as text.
 const olderFailure = (error: ApiError | undefined): string | undefined =>
-  error === undefined
-    ? undefined
-    : failureMessage(error, "older posts", authenticated());
+  failureMessageIfAny(error, "older posts", authenticated());
 
 export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
   // Claimed before the store exists, because what the frame hands back is what

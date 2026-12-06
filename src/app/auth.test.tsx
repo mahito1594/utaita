@@ -186,6 +186,42 @@ test("every timeline stays behind the gate while signed out", async () => {
   expect(timelineRequests).toBe(0);
 });
 
+test("the notifications page stays behind the gate, with no bell and one Log in", async () => {
+  let requested = false;
+  server.use(
+    http.get("*/api/v1/notifications", () => {
+      requested = true;
+      return HttpResponse.json([]);
+    }),
+  );
+  window.history.replaceState(null, "", "/notifications");
+  const { findByRole, queryByRole, getAllByRole } = render(() => <App />);
+
+  expect(await findByRole("button", { name: "Log in" })).toBeInTheDocument();
+  // The gate carries its own Log in, so the header does not repeat it.
+  expect(getAllByRole("button", { name: "Log in" })).toHaveLength(1);
+  expect(
+    queryByRole("link", { name: "Notifications" }),
+  ).not.toBeInTheDocument();
+  expect(requested).toBe(false);
+});
+
+test("signed in, the header's bell leads to the notifications and marks itself current", async () => {
+  await signIn();
+  server.use(
+    homeTimelineOk(),
+    http.get("*/api/v1/notifications", () => HttpResponse.json([])),
+  );
+  const { findByRole, findByText } = render(() => <App />);
+
+  const bell = await findByRole("link", { name: "Notifications" });
+  expect(bell).not.toHaveAttribute("aria-current");
+  await userEvent.click(bell);
+
+  expect(await findByText("No notifications yet.")).toBeInTheDocument();
+  await waitFor(() => expect(bell).toHaveAttribute("aria-current", "page"));
+});
+
 test("a thread opened without a session renders and fetches anonymously", async () => {
   const authorizations: (string | null)[] = [];
   server.use(

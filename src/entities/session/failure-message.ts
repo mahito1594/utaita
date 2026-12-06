@@ -24,3 +24,15 @@ export const failureMessage = (
   }
   return `Couldn't load ${subject} (${status}${message ? `: ${message}` : ""}).`;
 };
+
+/**
+ * `failureMessage` for a failure that may not have happened, as the
+ * older-page rows (Sentinel, GapMarker) take it: undefined while there is
+ * none.
+ */
+export const failureMessageIfAny = (
+  error: ApiError | undefined,
+  subject: string,
+  signedIn: boolean,
+): string | undefined =>
+  error === undefined ? undefined : failureMessage(error, subject, signedIn);

@@ -35,7 +35,27 @@ export type RefreshOutcome<T> = {
   readonly page: readonly T[];
   /** The head item's id before this page was applied; undefined if empty. */
   readonly previousHeadId: string | undefined;
+  /** The segments as this page left them. */
+  readonly segments: readonly Segment<T>[];
+  /** The `exhausted` verdict as this page left it. */
+  readonly exhausted: boolean;
 };
+
+/**
+ * What one older-fetch (`loadOlder`) did, returned for the same reason as
+ * `RefreshOutcome`: the caller cannot read its effect back from `segments()`
+ * until the next flush. A failure is also kept per segment for the rows
+ * (`loadOlderError`).
+ */
+export type OlderOutcome<T> =
+  | {
+      readonly ok: true;
+      /** The segments as this page left them. */
+      readonly segments: readonly Segment<T>[];
+      /** The `exhausted` verdict as this page left it. */
+      readonly exhausted: boolean;
+    }
+  | { readonly ok: false; readonly error: ApiError };
 
 /**
  * Content a store can resume from instead of fetching its first page: the
@@ -111,7 +131,12 @@ export type SegmentStore<T> = {
    * resumed store, or a repeated call) or the fetch failed.
    */
   loadInitial: () => Promise<RefreshOutcome<T> | undefined>;
-  loadOlder: (segmentIndex: number) => Promise<void>;
+  /**
+   * Resolves once the fetch for this segment's tail has been applied, or has
+   * failed: also when that fetch was already queued by an earlier call, which
+   * this call then shares. Resolves undefined when the tail is no cursor.
+   */
+  loadOlder: (segmentIndex: number) => Promise<OlderOutcome<T> | undefined>;
 };
 
 // Imperative shell (FCIS): plain async functions call the API and hand the
@@ -171,7 +196,25 @@ export const createSegmentStore = <T>(
   const [loadOlderFailures, setLoadOlderFailures] = createSignal<
     readonly { anchorId: string; error: ApiError }[]
   >([]);
-  const [exhausted, setExhausted] = createSignal(initial?.exhausted ?? false);
+  const [exhausted, setExhaustedSignal] = createSignal(
+    initial?.exhausted ?? false,
+  );
+  // Mirrored in a plain variable so an outcome can report the verdict it
+  // just wrote (the signal reads back only after the next flush).
+  let exhaustedNow = initial?.exhausted ?? false;
+  const setExhausted = (value: boolean): void => {
+    exhaustedNow = value;
+    setExhaustedSignal(value);
+  };
+  // One settlement per queued anchor, shared by every `loadOlder` call that
+  // asked for it.
+  const olderWaiters = new Map<
+    string,
+    {
+      promise: Promise<OlderOutcome<T>>;
+      resolve: (outcome: OlderOutcome<T>) => void;
+    }
+  >();
 
   // Reentry guard for `refresh`. Deliberately not the `loading` signal:
   // `loading` is true before the mount-time call on purpose whenever the
@@ -231,13 +274,21 @@ export const createSegmentStore = <T>(
     const page = result.value;
     let applied = 0;
     let previousHeadId: string | undefined;
+    let after: readonly Segment<T>[] = [];
     setSegments((current) => {
       const updated = applyRefresh(current, page, mayHaveGap, idOf);
       applied = countItems(updated) - countItems(current);
       previousHeadId = headIdOf(current);
+      after = updated;
       return updated;
     });
-    return { applied, page, previousHeadId };
+    return {
+      applied,
+      page,
+      previousHeadId,
+      segments: after,
+      exhausted: exhaustedNow,
+    };
   };
 
   // A resumed store skips this on purpose: `refresh` prepends what arrived
@@ -254,7 +305,7 @@ export const createSegmentStore = <T>(
   // Actual older-fetch: one anchor's page, applied to segments. Called only
   // from `drainOlderQueue`, never directly, so serialisation is a property
   // of the queue (single in-flight) rather than a per-call guard.
-  const fetchOlderFor = async (anchorId: string): Promise<void> => {
+  const fetchOlderFor = async (anchorId: string): Promise<OlderOutcome<T>> => {
     // Cleared by segment membership, not exact anchor id: a cascade merge
     // can leave a previously failed anchor interior to this segment, and
     // the membership-based accessors would then surface that stale failure
@@ -276,7 +327,7 @@ export const createSegmentStore = <T>(
         ...prev.filter((f) => f.anchorId !== anchorId),
         { anchorId, error: result.error },
       ]);
-      return;
+      return { ok: false, error: result.error };
     }
 
     // Re-resolve the target by anchor id rather than trusting the index
@@ -295,8 +346,10 @@ export const createSegmentStore = <T>(
     // earlier in this tick; a read of `segments()` would not until the next
     // flush, and the write below would then drop that refresh's items.
     let reachedTail = false;
+    let after: readonly Segment<T>[] = [];
     setSegments((latest) => {
       const idx = latest.findIndex((segment) => containsId(segment, anchorId));
+      after = latest;
       // The anchor item is in no segment at all. Items are never removed
       // from the store, so this shouldn't happen — kept as a safety net so a
       // surprise drops one page instead of corrupting a segment.
@@ -305,6 +358,7 @@ export const createSegmentStore = <T>(
       // The merged run keeps index `idx`, so "the anchor's run is the tail"
       // is `idx === updated.length - 1`.
       reachedTail = idx === updated.length - 1;
+      after = updated;
       return updated;
     });
     // A short page from `max_id=anchor` proves the server holds less than a
@@ -314,6 +368,7 @@ export const createSegmentStore = <T>(
     // `exhausted` unset and cost the sentinel one provably-empty extra
     // fetch.
     if (reachedTail && result.value.length < PAGE_LIMIT) setExhausted(true);
+    return { ok: true, segments: after, exhausted: exhaustedNow };
   };
 
   // Drains the queue one anchor at a time until empty. Runs at most once
@@ -323,11 +378,13 @@ export const createSegmentStore = <T>(
     while (true) {
       const anchorId = olderQueue[0];
       if (anchorId === undefined) return;
-      await fetchOlderFor(anchorId);
+      const outcome = await fetchOlderFor(anchorId);
       // Errors are absorbed inside `fetchOlderFor` (stored per anchor in
       // `loadOlderFailures`); the queue advances either way so that one
       // failure doesn't strand the remaining anchors.
       setOlderQueue(olderQueue.slice(1));
+      olderWaiters.get(anchorId)?.resolve(outcome);
+      olderWaiters.delete(anchorId);
     }
   };
 
@@ -335,20 +392,29 @@ export const createSegmentStore = <T>(
   // that segment's last item). Reused for both infinite-scroll and gap
   // fill (ADR-0004 amendment) — the caller (sentinel or gap row) decides
   // which segment to target. A tail without an id ("") is no cursor.
-  const loadOlder = async (segmentIndex: number): Promise<void> => {
+  const loadOlder = (
+    segmentIndex: number,
+  ): Promise<OlderOutcome<T> | undefined> => {
     const tail = segments()[segmentIndex]?.items.at(-1);
     const anchorId = tail === undefined ? "" : idOf(tail);
-    if (anchorId === "") return;
+    if (anchorId === "") return Promise.resolve(undefined);
 
     // Dedup: a re-click on the same gap row, or a re-fire from
-    // IntersectionObserver, must not stack duplicate work on the queue.
-    if (olderQueue.includes(anchorId)) return;
+    // IntersectionObserver, must not stack duplicate work on the queue; the
+    // repeat call waits on the fetch already queued.
+    const waiting = olderWaiters.get(anchorId);
+    if (waiting !== undefined) return waiting.promise;
+
+    let resolve: (outcome: OlderOutcome<T>) => void = () => {};
+    const promise = new Promise<OlderOutcome<T>>((r) => {
+      resolve = r;
+    });
+    olderWaiters.set(anchorId, { promise, resolve });
 
     const wasEmpty = olderQueue.length === 0;
     setOlderQueue([...olderQueue, anchorId]);
-    if (!wasEmpty) return;
-
-    await drainOlderQueue();
+    if (wasEmpty) void drainOlderQueue();
+    return promise;
   };
 
   // Per-segment busy/error, resolved by membership (see the JSDoc on
