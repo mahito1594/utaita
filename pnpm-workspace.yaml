@@ -12,3 +12,14 @@ packageExtensions:
   dependency-cruiser:
     dependencies:
       typescript: ^6
+permissions:
+  "@pandacss/dev":
+    skills: [panda-css, panda-css-theming]
+  "@solidjs/web":
+    skills: false
+  solid-js:
+    skills: [solid-2.0, reactivity-diagnostics]
+skills:
+  dirs:
+    - .agents/skills
+    - .claude/skills
