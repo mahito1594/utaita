@@ -2,37 +2,55 @@ import { type Accessor, createMemo, createSignal } from "solid-js";
 import type { ApiError } from "../../api/client";
 import { PAGE_LIMIT } from "../../api/pagination";
 import type { Result } from "../../api/result";
-import type { components } from "../../api/schema";
-import { appendOlder, applyRefresh, type Segment } from "./segments";
+import { appendOlder, applyRefresh, type IdOf, type Segment } from "./segments";
 
-type Status = components["schemas"]["Status"];
+// A segmented, newest-first list paged by Mastodon-style id cursors. The
+// store looks at an item only through `idOf` — id equality, never id order
+// (order is whatever the server returned) and never what the item means.
+// Per-item meaning such as a read state belongs to the caller. `idOf`
+// returning "" marks an item without an id: such an item is never used as a
+// cursor or a gap boundary, so no request ever goes out with `max_id=""`.
 
-// The store's own paging vocabulary: every fetchPage wrapper plugs an
-// endpoint into this same shape, so the store stays endpoint-agnostic.
-export type TimelinePageParams = {
+/** The paging vocabulary every `fetchPage` wrapper plugs an endpoint into. */
+export type PageParams = {
   since_id?: string;
   max_id?: string;
   limit?: number;
 };
 
-export type FetchTimelinePage = (
-  params: TimelinePageParams,
-) => Promise<Result<Status[], ApiError>>;
+export type FetchPage<T> = (
+  params: PageParams,
+) => Promise<Result<T[], ApiError>>;
+
+/**
+ * What one applied forward fetch (`refresh` / `loadInitial`) did. Returned
+ * rather than left for the caller to read back from `segments()`: a signal
+ * write is read back only after the next flush (ADR-0017), so a read right
+ * after `await refresh()` would still see the pre-refresh list.
+ */
+export type RefreshOutcome<T> = {
+  /** Items this refresh actually added (post-dedup). */
+  readonly applied: number;
+  /** The page exactly as the server returned it. */
+  readonly page: readonly T[];
+  /** The head item's id before this page was applied; undefined if empty. */
+  readonly previousHeadId: string | undefined;
+};
 
 /**
  * Content a store can resume from instead of fetching its first page: the
  * accumulated segments and the `exhausted` verdict they were left with.
- * Held by reference (never serialised) — `Status` object identity is what
- * keeps the rendered cards, and with them the browser's scroll anchors,
+ * Held by reference (never serialised) — item object identity is what
+ * keeps the rendered rows, and with them the browser's scroll anchors,
  * stable across the resume.
  */
-export type TimelineSnapshot = {
-  readonly segments: readonly Segment[];
+export type SegmentSnapshot<T> = {
+  readonly segments: readonly Segment<T>[];
   readonly exhausted: boolean;
 };
 
-export type TimelineStore = {
-  segments: Accessor<readonly Segment[]>;
+export type SegmentStore<T> = {
+  segments: Accessor<readonly Segment<T>[]>;
   /**
    * True while a forward fetch (initial load or manual refresh — `refresh`
    * serves both) is in flight, and, for a store that has to fetch its first
@@ -50,7 +68,7 @@ export type TimelineStore = {
    * Both `loadingOlder`/`loadOlderError` take a UI-facing segment index and
    * resolve it against the *current* segment list on every call — by
    * membership (is a pending/failed anchor id one of this segment's own
-   * statuses), not by comparing to the segment's tail id. A cascade merge
+   * items), not by comparing to the segment's tail id. A cascade merge
    * (see `appendOlder`) can carry a segment's tail past an anchor queued
    * behind it, leaving that anchor interior to the merged segment; a
    * tail-identity comparison would then lose track of it, showing neither a
@@ -69,36 +87,37 @@ export type TimelineStore = {
    * True once a short (below page-limit) older-fetch proves nothing older
    * exists: judged against the post-merge segment list as the response is
    * applied (not when the request went out), so a gap fill that collapses
-   * into the tail segment counts too. Sticky — the timeline only ever
+   * into the tail segment counts too. Sticky — the list only ever
    * grows from the front, so this never has reason to flip back to false.
    * A store resuming from a snapshot inherits the verdict that snapshot
    * carried.
    */
   exhausted: Accessor<boolean>;
   /**
-   * Resolves with the number of statuses this refresh actually applied
-   * (post-dedup), or undefined when nothing was applied — the fetch failed
-   * (see `error`) or another refresh was already in flight. The count
-   * comes from the store rather than a caller-side total diff so that an
-   * older-fetch completing concurrently is never blamed on the refresh
-   * (the announcement layer reads this).
+   * Resolves with what this refresh applied, or undefined when nothing was
+   * applied — the fetch failed (see `error`) or another refresh was already
+   * in flight. The `applied` count comes from the store rather than a
+   * caller-side total diff so that an older-fetch completing concurrently is
+   * never blamed on the refresh (the announcement layer reads this).
    */
-  refresh: () => Promise<number | undefined>;
+  refresh: () => Promise<RefreshOutcome<T> | undefined>;
   /**
    * Mount-time entry point: fetches the first page, or does nothing when
    * the store was created from a snapshot. Callers mount it
    * unconditionally — whether the first load is still owed is the store's
    * own state, and a caller-side "is this store new" flag would eventually
-   * disagree with it and leave the page loading forever.
+   * disagree with it and leave the page loading forever. Resolves with the
+   * first fetch's outcome, or undefined when no first fetch was owed (a
+   * resumed store, or a repeated call) or the fetch failed.
    */
-  loadInitial: () => Promise<void>;
+  loadInitial: () => Promise<RefreshOutcome<T> | undefined>;
   loadOlder: (segmentIndex: number) => Promise<void>;
 };
 
 // Imperative shell (FCIS): plain async functions call the API and hand the
 // result to Unit 1's pure segment functions. No throws (ADR-0008) — every
 // outcome is a `Result` value this module inspects itself. Component-scoped
-// (created inside TimelinePage, not a module singleton, per ADR-0004
+// (created inside the page, not a module singleton, per ADR-0004
 // amendment) so a login/logout page transition simply discards and
 // recreates it. What outlives a page transition is the snapshot the
 // retention frame holds (src/entities/retention/retention.tsx), never a
@@ -106,13 +125,13 @@ export type TimelineStore = {
 //
 // `fetchPage` is injected rather than hardcoded to one endpoint: the store's
 // paging logic (segments, gap detection, queued older-fetches) is the same
-// regardless of which timeline's page the caller supplies
-// (src/pages/timeline/timelines.ts).
-export const createTimelineStore = (
-  fetchPage: FetchTimelinePage,
-  initial?: TimelineSnapshot,
-): TimelineStore => {
-  const [segments, setSegments] = createSignal<readonly Segment[]>(
+// regardless of which endpoint's page the caller supplies.
+export const createSegmentStore = <T>(
+  fetchPage: FetchPage<T>,
+  idOf: IdOf<T>,
+  initial?: SegmentSnapshot<T>,
+): SegmentStore<T> => {
+  const [segments, setSegments] = createSignal<readonly Segment<T>[]>(
     initial?.segments ?? [],
   );
   // Starting false without a snapshot would flash the empty-success row until
@@ -160,7 +179,7 @@ export const createTimelineStore = (
   // from "not started yet". Without this guard, the initial-error Retry
   // could race two param-less fetches — the slower response would then
   // merge as though its page were newer than the freshly-adopted head,
-  // prepending older statuses and breaking the newest-first invariant.
+  // prepending older items and breaking the newest-first invariant.
   let refreshInFlight = false;
 
   // Whether the very first forward fetch is still owed. Only `loadInitial`
@@ -168,16 +187,25 @@ export const createTimelineStore = (
   // regardless.
   let initialLoadOwed = initial === undefined;
 
-  const countStatuses = (segs: readonly Segment[]): number =>
-    segs.reduce((sum, segment) => sum + segment.statuses.length, 0);
+  const countItems = (segs: readonly Segment<T>[]): number =>
+    segs.reduce((sum, segment) => sum + segment.items.length, 0);
+
+  const headIdOf = (segs: readonly Segment<T>[]): string | undefined => {
+    const head = segs[0]?.items[0];
+    const id = head === undefined ? "" : idOf(head);
+    return id === "" ? undefined : id;
+  };
+
+  const containsId = (segment: Segment<T>, id: string): boolean =>
+    segment.items.some((item) => idOf(item) === id);
 
   // Forward fetch, reused for both the very first load and manual refresh:
   // an empty store has no head to filter with `since_id`, so it degrades to
   // the param-less initial request (ADR-0004 amendment, "Segment model").
-  const refresh = async (): Promise<number | undefined> => {
+  const refresh = async (): Promise<RefreshOutcome<T> | undefined> => {
     if (refreshInFlight) return undefined;
     refreshInFlight = true;
-    const headId = segments()[0]?.statuses[0]?.id;
+    const headId = headIdOf(segments());
     setLoading(true);
     const result =
       headId === undefined
@@ -198,15 +226,18 @@ export const createTimelineStore = (
     // Applied through the setter's updater, not to a read of `segments()`: a
     // signal write is read back only after the next flush, so an older page
     // that landed earlier in this tick is visible to the updater alone. The
-    // delta is taken from the same pair, so it is exactly this refresh's
-    // contribution.
+    // delta and the previous head are taken from the same pair, so they are
+    // exactly this refresh's contribution and starting point.
+    const page = result.value;
     let applied = 0;
+    let previousHeadId: string | undefined;
     setSegments((current) => {
-      const updated = applyRefresh(current, result.value, mayHaveGap);
-      applied = countStatuses(updated) - countStatuses(current);
+      const updated = applyRefresh(current, page, mayHaveGap, idOf);
+      applied = countItems(updated) - countItems(current);
+      previousHeadId = headIdOf(current);
       return updated;
     });
-    return applied;
+    return { applied, page, previousHeadId };
   };
 
   // A resumed store skips this on purpose: `refresh` prepends what arrived
@@ -214,10 +245,10 @@ export const createTimelineStore = (
   // position the resume exists to preserve. The flag flips before the await,
   // so a second call can never start a second first-load; a failed one is
   // retried through the error path's Retry.
-  const loadInitial = async (): Promise<void> => {
-    if (!initialLoadOwed) return;
+  const loadInitial = async (): Promise<RefreshOutcome<T> | undefined> => {
+    if (!initialLoadOwed) return undefined;
     initialLoadOwed = false;
-    await refresh();
+    return refresh();
   };
 
   // Actual older-fetch: one anchor's page, applied to segments. Called only
@@ -231,17 +262,12 @@ export const createTimelineStore = (
     // stay visible so their own rows can still offer Retry. Exact-id clear
     // is the fallback when the anchor is in no segment.
     const containingSegment = segments().find((segment) =>
-      segment.statuses.some((status) => status.id === anchorId),
+      containsId(segment, anchorId),
     );
     setLoadOlderFailures((prev) =>
       containingSegment === undefined
         ? prev.filter((f) => f.anchorId !== anchorId)
-        : prev.filter(
-            (f) =>
-              !containingSegment.statuses.some(
-                (status) => status.id === f.anchorId,
-              ),
-          ),
+        : prev.filter((f) => !containsId(containingSegment, f.anchorId)),
     );
     const result = await fetchPage({ max_id: anchorId, limit: PAGE_LIMIT });
 
@@ -267,17 +293,15 @@ export const createTimelineStore = (
     //
     // Resolved inside the setter's updater, which sees a refresh written
     // earlier in this tick; a read of `segments()` would not until the next
-    // flush, and the write below would then drop that refresh's statuses.
+    // flush, and the write below would then drop that refresh's items.
     let reachedTail = false;
     setSegments((latest) => {
-      const idx = latest.findIndex((segment) =>
-        segment.statuses.some((status) => status.id === anchorId),
-      );
-      // The anchor status is in no segment at all. Statuses are never removed
+      const idx = latest.findIndex((segment) => containsId(segment, anchorId));
+      // The anchor item is in no segment at all. Items are never removed
       // from the store, so this shouldn't happen — kept as a safety net so a
       // surprise drops one page instead of corrupting a segment.
       if (idx === -1) return latest;
-      const updated = appendOlder(latest, idx, result.value);
+      const updated = appendOlder(latest, idx, result.value, idOf);
       // The merged run keeps index `idx`, so "the anchor's run is the tail"
       // is `idx === updated.length - 1`.
       reachedTail = idx === updated.length - 1;
@@ -308,13 +332,13 @@ export const createTimelineStore = (
   };
 
   // Extends segment `segmentIndex`'s tail with an older page (`max_id` =
-  // that segment's last status). Reused for both infinite-scroll and gap
-  // fill (ADR-0004 amendment) — the caller (sentinel or gap row, Unit 3)
-  // decides which segment to target.
+  // that segment's last item). Reused for both infinite-scroll and gap
+  // fill (ADR-0004 amendment) — the caller (sentinel or gap row) decides
+  // which segment to target. A tail without an id ("") is no cursor.
   const loadOlder = async (segmentIndex: number): Promise<void> => {
-    const current = segments();
-    const anchorId = current[segmentIndex]?.statuses.at(-1)?.id;
-    if (anchorId === undefined) return;
+    const tail = segments()[segmentIndex]?.items.at(-1);
+    const anchorId = tail === undefined ? "" : idOf(tail);
+    if (anchorId === "") return;
 
     // Dedup: a re-click on the same gap row, or a re-fire from
     // IntersectionObserver, must not stack duplicate work on the queue.
@@ -330,25 +354,25 @@ export const createTimelineStore = (
   // Per-segment busy/error, resolved by membership (see the JSDoc on
   // `loadingOlder`/`loadOlderError` above) and memoized as a single pass
   // over `segments()` per recompute — so a render that queries every row
-  // costs O(total statuses), not O(segments × statuses).
+  // costs O(total items), not O(segments × items).
   const pendingAnchorIds = createMemo(() => new Set(pendingOlderAnchors()));
   const failureByAnchorId = createMemo(
     () => new Map(loadOlderFailures().map((f) => [f.anchorId, f.error])),
   );
   const busyPerSegment = createMemo(() =>
     segments().map((segment) =>
-      segment.statuses.some(
-        (status) =>
-          status.id !== undefined && pendingAnchorIds().has(status.id),
-      ),
+      segment.items.some((item) => {
+        const id = idOf(item);
+        return id !== "" && pendingAnchorIds().has(id);
+      }),
     ),
   );
   const errorPerSegment = createMemo(() => {
     const failures = failureByAnchorId();
     return segments().map((segment) => {
-      for (const status of segment.statuses) {
-        const found =
-          status.id === undefined ? undefined : failures.get(status.id);
+      for (const item of segment.items) {
+        const id = idOf(item);
+        const found = id === "" ? undefined : failures.get(id);
         if (found !== undefined) return found;
       }
       return undefined;

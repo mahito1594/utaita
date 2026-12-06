@@ -211,7 +211,8 @@ test("refresh prepends newer statuses ahead of the existing ones", async () => {
 test("a refresh prepend keeps existing cards' DOM identity intact (scroll-anchor proxy)", async () => {
   // happy-dom has no layout, so scroll anchoring itself can't be observed
   // here (ADR-0004 amendment); DOM identity survives
-  // *because* an unchanged Status object reference (segments.ts keeps refs
+  // *because* an unchanged Status object reference
+  // (src/entities/segments/segments.ts keeps refs
   // stable through applyRefresh) keeps its own DOM node in the flat `<For>`
   // — the old nested-per-segment `<For>` instead rebuilt this card's
   // subtree whenever `applyRefresh` produced a new segment wrapper, which
@@ -1146,7 +1147,8 @@ test("a gap fill failure keeps the same persistent button focused across a retry
 test("a sentinel retry keeps the same button focused in flight, and a successful retry clears the error row", async () => {
   // Contract: the sentinel's Retry button stays mounted through a retry
   // cycle even though the store clears the segment's failure synchronously
-  // as the click dispatches (timeline-store.ts's `fetchOlderFor`) — without
+  // as the click dispatches (src/entities/segments/segment-store.ts's
+  // `fetchOlderFor`) — without
   // that, the error row (and its button) would momentarily unmount and
   // focus would fall to <body> mid-click.
   let releaseRetry: (() => void) | undefined;

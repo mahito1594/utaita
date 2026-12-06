@@ -113,7 +113,8 @@ export const createCursorListStore = <T extends { id?: string }>(
   const loadOlder = async (): Promise<void> => {
     if (olderInFlight) return;
     // `id` is optional in the generated types even though every real status
-    // and account carries one (segments.ts holds the same line); an idless
+    // and account carries one (`statusId` in src/pages/timeline/TimelinePage.tsx
+    // holds the same line); an idless
     // tail simply ends the list rather than paging from `undefined`.
     const cursor = items().at(-1)?.id;
     if (cursor === undefined) return;

@@ -1,14 +1,14 @@
 import { client, toResult } from "../../api/client";
-import type { FetchTimelinePage } from "../../entities/segments/segment-store";
-
-// Every fetchPage below is a thin wrapper that plugs an endpoint into the
-// store's paging vocabulary (src/entities/segments/segment-store.ts), so the
-// store stays endpoint-agnostic.
+import type { FetchPage } from "../../entities/segments/segment-store";
+import type { Status } from "../../entities/status/types";
 
 export type TimelineDefinition = {
   label: string;
   path: string;
-  fetchPage: FetchTimelinePage;
+  // The store's paging vocabulary (src/entities/segments/segment-store.ts):
+  // each wrapper below plugs one endpoint into it, so the store stays
+  // endpoint-agnostic.
+  fetchPage: FetchPage<Status>;
 };
 
 // openapi-fetch's per-path typing doesn't parametrize over the path string

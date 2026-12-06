@@ -12,16 +12,23 @@ import type { ApiError } from "../../api/client";
 import { claimRetentionFrame } from "../../entities/retention/retention";
 import { gapBoundariesByTailId } from "../../entities/segments/gap-lookup";
 import {
-  createTimelineStore,
-  type TimelineSnapshot,
+  createSegmentStore,
+  type SegmentSnapshot,
 } from "../../entities/segments/segment-store";
 import { failureMessage } from "../../entities/session/failure-message";
 import { authenticated } from "../../entities/session/session";
 import { StatusCard } from "../../entities/status/StatusCard";
+import type { Status } from "../../entities/status/types";
 import { noticeRow } from "../../ui/notice-row";
 import { outlineButton } from "../../ui/outline-button";
 import { publishTimelineControls } from "./TimelineShell";
 import type { TimelineDefinition } from "./timelines";
+
+// `id` is optional in the generated type (spec lags the wire, per
+// entities/status/parse.ts precedent) even though every real status carries
+// one; falling back to "" only affects malformed input, never real data —
+// the segment store treats "" as "no id" (src/entities/segments/).
+const statusId = (status: Status): string => status.id ?? "";
 
 // The list's unit of rhythm (docs/design/timeline-density.md): a status is a
 // full-bleed row on the panel's plane — 12px inset, one hairline underneath —
@@ -226,7 +233,8 @@ const Sentinel = (props: {
   // Keeps the error row (and its Retry button) mounted through a retry
   // cycle. `props.error` goes briefly undefined the instant Retry
   // dispatches — `fetchOlderFor` clears the segment's failure synchronously,
-  // before the fetch even starts (timeline-store.ts) — so gating the row on
+  // before the fetch even starts (src/entities/segments/segment-store.ts) —
+  // so gating the row on
   // `props.error` alone would swap it out for the plain "Loading more…" row
   // mid-click and drop focus to `<body>`. `retrying` bridges that gap.
   const [retrying, setRetrying] = createSignal(false);
@@ -322,8 +330,14 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
   // the reader pops back onto this entry, nothing otherwise. The store is
   // still created here, per page — only the snapshot outlives the page
   // (src/entities/retention/retention.tsx).
-  const slot = claimRetentionFrame<TimelineSnapshot>(props.timeline.path);
-  const store = createTimelineStore(props.timeline.fetchPage, slot.restored);
+  const slot = claimRetentionFrame<SegmentSnapshot<Status>>(
+    props.timeline.path,
+  );
+  const store = createSegmentStore(
+    props.timeline.fetchPage,
+    statusId,
+    slot.restored,
+  );
   onCleanup(() => {
     // `segments`/`exhausted` are the store's own signals, so this reads the
     // content as it stands at disposal; a derived memo could hand back a value
@@ -369,8 +383,9 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
     // `undefined` means nothing was applied — the
     // fetch failed (RefreshError/TimelineError carry that) or another
     // refresh was already in flight — so there is no outcome to announce.
-    const applied = await store.refresh();
-    if (applied === undefined || disposed) return;
+    const outcome = await store.refresh();
+    if (outcome === undefined || disposed) return;
+    const { applied } = outcome;
     // Refresh is an explicit ask for the newest content, so land the viewport
     // on it — even when nothing new arrived, so the response to the action
     // doesn't vary by outcome. A refresh that fails, or that finds another
@@ -398,20 +413,20 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
 
   // Flattened for both the "is there anything to show yet" checks and the
   // render itself: a single `<For>` keyed by Status object reference (which
-  // the pure core keeps stable across updates, see segments.ts) means an
+  // the pure core keeps stable across updates, see
+  // src/entities/segments/segments.ts) means an
   // `appendOlder`/`applyRefresh` that replaces a *segment* wrapper no longer
   // recreates the cards inside it — the previous nested `<For each={
   // segments}>` did, which destroyed the browser's scroll-anchor candidates
   // and made the viewport jump on every tail load (ADR-0004 amendment).
-  const statuses = () =>
-    store.segments().flatMap((segment) => segment.statuses);
+  const statuses = () => store.segments().flatMap((segment) => segment.items);
   const lastSegmentIndex = () => store.segments().length - 1;
 
   // Non-last segments' tail-status id → that segment's index, recomputed
   // only when `segments()` changes (not per card) so the flat `<For>` can
   // still place a gap marker immediately after the right card.
   const gapBoundaries = createMemo(() =>
-    gapBoundariesByTailId(store.segments()),
+    gapBoundariesByTailId(store.segments(), statusId),
   );
   // `{ index }` rather than a bare number: `<Show when>` treats `0` as
   // falsy, which would silently hide a gap marker sitting at segment 0.
@@ -496,7 +511,8 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
             <div class={statusRow}>
               <StatusCard status={status} class={statusRowBody} />
             </div>
-            {/* A segment boundary *is* a gap (segment model — segments.ts,
+            {/* A segment boundary *is* a gap (segment model —
+                  src/entities/segments/segments.ts,
                   ADR-0004 amendment); `gapAfter` only matches the tail id of
                   a non-last segment — the last segment's boundary is the
                   sentinel instead. */}
