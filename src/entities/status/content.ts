@@ -26,7 +26,7 @@ export const renderContent = (
   // disallowed because emoji <img> elements are inserted after sanitization,
   // and enumerating ALLOWED_TAGS would silently drop future scrubber output
   // (ADR-0013).
-  const fragment = DOMPurify.sanitize(html, {
+  const sanitized = DOMPurify.sanitize(html, {
     RETURN_DOM_FRAGMENT: true,
     USE_PROFILES: { html: true },
     FORBID_TAGS: [
@@ -49,6 +49,9 @@ export const renderContent = (
     // 2026-07-18).
     FORBID_ATTR: ["style"],
   });
+  // DOMPurify returns null when it cannot parse the input into a document.
+  // Fail closed: render an empty body rather than any unsanitized content.
+  const fragment = sanitized ?? document.createDocumentFragment();
   if (options.hasQuoteCard) {
     for (const span of fragment.querySelectorAll("span.quote-inline")) {
       span.remove();
