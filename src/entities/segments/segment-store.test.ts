@@ -33,6 +33,11 @@ const createStatusStore = (
   initial?: SegmentSnapshot<Status>,
 ): SegmentStore<Status> => createSegmentStore(fetchPage, statusId, initial);
 
+const snapshot = (
+  segments: readonly Segment<Status>[],
+  exhausted = false,
+): SegmentSnapshot<Status> => ({ segments, exhausted });
+
 const offline: ApiError = { kind: "network", cause: new Error("offline") };
 
 // The store's paging seam (src/pages/timeline/timelines.ts supplies four of these in
@@ -132,11 +137,6 @@ describe("createSegmentStore without retained content", () => {
 });
 
 describe("createSegmentStore resumed from a snapshot", () => {
-  const snapshot = (
-    segments: readonly Segment<Status>[],
-    exhausted = false,
-  ): SegmentSnapshot<Status> => ({ segments, exhausted });
-
   test("shows the retained content immediately instead of loading", async () => {
     const { calls, fetchPage } = fetcher();
     await withStore(
@@ -238,6 +238,8 @@ describe("createSegmentStore refresh outcome", () => {
           applied: 2,
           page,
           previousHeadId: undefined,
+          segments: [{ items: page }],
+          exhausted: false,
         });
       },
     );
@@ -251,7 +253,14 @@ describe("createSegmentStore refresh outcome", () => {
       async (store) => {
         await store.loadInitial();
         const outcome = await store.refresh();
-        expect(outcome).toEqual({ applied: 2, page, previousHeadId: "s10" });
+        expect(outcome).toMatchObject({
+          applied: 2,
+          page,
+          previousHeadId: "s10",
+        });
+        expect(
+          outcome?.segments.flatMap((s) => s.items.map((i) => i.id)),
+        ).toEqual(["s12", "s11", "s10"]);
       },
     );
   });
@@ -267,6 +276,8 @@ describe("createSegmentStore refresh outcome", () => {
           applied: 0,
           page: [],
           previousHeadId: "s10",
+          segments: [{ items: [status("s10")] }],
+          exhausted: false,
         });
       },
     );
@@ -336,6 +347,47 @@ describe("createSegmentStore with items lacking an id", () => {
         await store.loadOlder(0);
         // Only the first load went out: no `max_id: ""` request.
         expect(calls).toEqual([{}]);
+      },
+    );
+  });
+});
+
+describe("createSegmentStore older outcome", () => {
+  test("loadOlder resolves with the segments and verdict the page left", async () => {
+    const { fetchPage } = fetcher(ok([status("s08")]));
+    await withStore(
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
+      async (store) => {
+        const outcome = await store.loadOlder(0);
+        expect(outcome).toEqual({
+          ok: true,
+          segments: [segment("s10", "s09", "s08")],
+          exhausted: true,
+        });
+      },
+    );
+  });
+
+  test("a repeated loadOlder for a queued tail shares its outcome", async () => {
+    const { calls, fetchPage } = fetcher(ok([status("s08")]));
+    await withStore(
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
+      async (store) => {
+        const first = store.loadOlder(0);
+        const second = store.loadOlder(0);
+        expect(await second).toEqual(await first);
+        expect(calls).toHaveLength(1);
+      },
+    );
+  });
+
+  test("a failed loadOlder resolves with the error", async () => {
+    const { fetchPage } = fetcher(err(offline));
+    await withStore(
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
+      async (store) => {
+        expect(await store.loadOlder(0)).toEqual({ ok: false, error: offline });
+        expect(store.loadOlderError(0)).toBe(offline);
       },
     );
   });
