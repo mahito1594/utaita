@@ -4,11 +4,11 @@ import type { ApiError } from "../../api/client";
 import { err, ok, type Result } from "../../api/result";
 import type { components } from "../../api/schema";
 import {
-  createTimelineStore,
-  type FetchTimelinePage,
-  type TimelinePageParams,
-  type TimelineSnapshot,
-  type TimelineStore,
+  createSegmentStore,
+  type FetchPage,
+  type PageParams,
+  type SegmentSnapshot,
+  type SegmentStore,
 } from "./segment-store";
 import type { Segment } from "./segments";
 
@@ -17,26 +17,33 @@ type Status = components["schemas"]["Status"];
 // Ids are fixed-length and lexicographically ordered so that reading them in
 // a fixture matches the newest-first order the store keeps them in.
 const status = (id: string): Status => ({ id });
-const segment = (...idList: string[]): Segment => ({
-  statuses: idList.map(status),
+const statusId = (s: Status): string => s.id ?? "";
+const segment = (...idList: string[]): Segment<Status> => ({
+  items: idList.map(status),
 });
-const ids = (store: TimelineStore): string[] =>
+const ids = (store: SegmentStore<Status>): string[] =>
   store
     .segments()
-    .flatMap((s) => s.statuses)
-    .map((s) => s.id ?? "");
+    .flatMap((s) => s.items)
+    .map(statusId);
+
+type FetchStatusPage = FetchPage<Status>;
+const createStatusStore = (
+  fetchPage: FetchStatusPage,
+  initial?: SegmentSnapshot<Status>,
+): SegmentStore<Status> => createSegmentStore(fetchPage, statusId, initial);
 
 const offline: ApiError = { kind: "network", cause: new Error("offline") };
 
-// The store's paging seam (timelines.ts supplies four of these in
+// The store's paging seam (src/pages/timeline/timelines.ts supplies four of these in
 // production) stands in for the network here: the contract under test is
 // which requests the store decides to make, so the responses are canned and
 // the params recorded.
 const fetcher = (
   ...responses: readonly Result<Status[], ApiError>[]
-): { calls: TimelinePageParams[]; fetchPage: FetchTimelinePage } => {
-  const calls: TimelinePageParams[] = [];
-  const fetchPage: FetchTimelinePage = (params) => {
+): { calls: PageParams[]; fetchPage: FetchStatusPage } => {
+  const calls: PageParams[] = [];
+  const fetchPage: FetchStatusPage = (params) => {
     const response = responses[calls.length] ?? ok([]);
     calls.push(params);
     return Promise.resolve(response);
@@ -48,8 +55,8 @@ const fetcher = (
 // owner: giving each case its own root keeps one test's reactive graph from
 // outliving it.
 const withStore = async (
-  build: () => TimelineStore,
-  body: (store: TimelineStore) => Promise<void>,
+  build: () => SegmentStore<Status>,
+  body: (store: SegmentStore<Status>) => Promise<void>,
 ): Promise<void> => {
   let dispose = (): void => {};
   const store = createRoot((disposeRoot) => {
@@ -63,11 +70,11 @@ const withStore = async (
   }
 };
 
-describe("createTimelineStore without retained content", () => {
+describe("createSegmentStore without retained content", () => {
   test("shows loading from creation and fetches nothing until loadInitial", async () => {
     const { calls, fetchPage } = fetcher();
     await withStore(
-      () => createTimelineStore(fetchPage),
+      () => createStatusStore(fetchPage),
       async (store) => {
         expect(store.loading()).toBe(true);
         expect(store.segments()).toEqual([]);
@@ -79,7 +86,7 @@ describe("createTimelineStore without retained content", () => {
   test("loadInitial fetches the first page with no paging params", async () => {
     const { calls, fetchPage } = fetcher(ok([status("s10"), status("s09")]));
     await withStore(
-      () => createTimelineStore(fetchPage),
+      () => createStatusStore(fetchPage),
       async (store) => {
         await store.loadInitial();
         expect(calls).toEqual([{}]);
@@ -92,7 +99,7 @@ describe("createTimelineStore without retained content", () => {
   test("a second loadInitial does not fetch again", async () => {
     const { calls, fetchPage } = fetcher(ok([status("s10")]));
     await withStore(
-      () => createTimelineStore(fetchPage),
+      () => createStatusStore(fetchPage),
       async (store) => {
         await store.loadInitial();
         await store.loadInitial();
@@ -104,7 +111,7 @@ describe("createTimelineStore without retained content", () => {
   test("a failed first load is retried through refresh, not through loadInitial", async () => {
     const { calls, fetchPage } = fetcher(err(offline), ok([status("s10")]));
     await withStore(
-      () => createTimelineStore(fetchPage),
+      () => createStatusStore(fetchPage),
       async (store) => {
         await store.loadInitial();
         expect(store.error()).toEqual(offline);
@@ -124,16 +131,16 @@ describe("createTimelineStore without retained content", () => {
   });
 });
 
-describe("createTimelineStore resumed from a snapshot", () => {
+describe("createSegmentStore resumed from a snapshot", () => {
   const snapshot = (
-    segments: readonly Segment[],
+    segments: readonly Segment<Status>[],
     exhausted = false,
-  ): TimelineSnapshot => ({ segments, exhausted });
+  ): SegmentSnapshot<Status> => ({ segments, exhausted });
 
   test("shows the retained content immediately instead of loading", async () => {
     const { calls, fetchPage } = fetcher();
     await withStore(
-      () => createTimelineStore(fetchPage, snapshot([segment("s10", "s09")])),
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
       async (store) => {
         expect(store.loading()).toBe(false);
         expect(ids(store)).toEqual(["s10", "s09"]);
@@ -145,7 +152,7 @@ describe("createTimelineStore resumed from a snapshot", () => {
   test("loadInitial fetches nothing: refreshing would push the retained content down", async () => {
     const { calls, fetchPage } = fetcher();
     await withStore(
-      () => createTimelineStore(fetchPage, snapshot([segment("s10", "s09")])),
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
       async (store) => {
         await store.loadInitial();
         expect(calls).toEqual([]);
@@ -162,10 +169,9 @@ describe("createTimelineStore resumed from a snapshot", () => {
     // very objects it was given, not copies.
     const retained = status("s10");
     await withStore(
-      () =>
-        createTimelineStore(fetchPage, snapshot([{ statuses: [retained] }])),
+      () => createStatusStore(fetchPage, snapshot([{ items: [retained] }])),
       async (store) => {
-        expect(store.segments()[0]?.statuses[0]).toBe(retained);
+        expect(store.segments()[0]?.items[0]).toBe(retained);
       },
     );
   });
@@ -173,7 +179,7 @@ describe("createTimelineStore resumed from a snapshot", () => {
   test("inherits the snapshot's exhausted verdict", async () => {
     const { fetchPage } = fetcher();
     await withStore(
-      () => createTimelineStore(fetchPage, snapshot([segment("s10")], true)),
+      () => createStatusStore(fetchPage, snapshot([segment("s10")], true)),
       async (store) => {
         expect(store.exhausted()).toBe(true);
       },
@@ -183,11 +189,11 @@ describe("createTimelineStore resumed from a snapshot", () => {
   test("refresh still updates, anchored on the retained head", async () => {
     const { calls, fetchPage } = fetcher(ok([status("s12"), status("s11")]));
     await withStore(
-      () => createTimelineStore(fetchPage, snapshot([segment("s10", "s09")])),
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
       async (store) => {
-        const applied = await store.refresh();
+        const outcome = await store.refresh();
         expect(calls).toEqual([{ since_id: "s10", limit: 40 }]);
-        expect(applied).toBe(2);
+        expect(outcome?.applied).toBe(2);
         expect(ids(store)).toEqual(["s12", "s11", "s10", "s09"]);
       },
     );
@@ -198,23 +204,138 @@ describe("createTimelineStore resumed from a snapshot", () => {
     // two writes made before it must build on the first rather than on what
     // was last flushed — or one response silently drops the other's statuses.
     const answers: Array<(page: Result<Status[], ApiError>) => void> = [];
-    const fetchPage: FetchTimelinePage = () =>
+    const fetchPage: FetchStatusPage = () =>
       new Promise((resolve) => {
         answers.push(resolve);
       });
     await withStore(
-      () => createTimelineStore(fetchPage, snapshot([segment("s10", "s09")])),
+      () => createStatusStore(fetchPage, snapshot([segment("s10", "s09")])),
       async (store) => {
         const refreshed = store.refresh();
         const older = store.loadOlder(0);
         const [newer, below] = answers;
         newer?.(ok([status("s11")]));
         below?.(ok([status("s08")]));
-        const [applied] = await Promise.all([refreshed, older]);
+        const [outcome] = await Promise.all([refreshed, older]);
 
         expect(ids(store)).toEqual(["s11", "s10", "s09", "s08"]);
         // The count is this refresh's own contribution, not the older page's.
-        expect(applied).toBe(1);
+        expect(outcome?.applied).toBe(1);
+      },
+    );
+  });
+});
+
+describe("createSegmentStore refresh outcome", () => {
+  test("loadInitial resolves with the page and no previous head", async () => {
+    const page = [status("s10"), status("s09")];
+    const { fetchPage } = fetcher(ok(page));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        const outcome = await store.loadInitial();
+        expect(outcome).toEqual({
+          applied: 2,
+          page,
+          previousHeadId: undefined,
+        });
+      },
+    );
+  });
+
+  test("refresh resolves with the page and the head it was applied on top of", async () => {
+    const page = [status("s12"), status("s11")];
+    const { fetchPage } = fetcher(ok([status("s10")]), ok(page));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        await store.loadInitial();
+        const outcome = await store.refresh();
+        expect(outcome).toEqual({ applied: 2, page, previousHeadId: "s10" });
+      },
+    );
+  });
+
+  test("an empty refresh page still reports the previous head", async () => {
+    const { fetchPage } = fetcher(ok([status("s10")]), ok([]));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        await store.loadInitial();
+        const outcome = await store.refresh();
+        expect(outcome).toEqual({
+          applied: 0,
+          page: [],
+          previousHeadId: "s10",
+        });
+      },
+    );
+  });
+
+  test("loadInitial resolves undefined once the first load is no longer owed", async () => {
+    const { fetchPage } = fetcher(ok([status("s10")]));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        await store.loadInitial();
+        expect(await store.loadInitial()).toBeUndefined();
+      },
+    );
+  });
+
+  test("loadInitial resolves undefined for a store resumed from a snapshot", async () => {
+    const { fetchPage } = fetcher();
+    await withStore(
+      () =>
+        createStatusStore(fetchPage, {
+          segments: [segment("s10")],
+          exhausted: false,
+        }),
+      async (store) => {
+        expect(await store.loadInitial()).toBeUndefined();
+      },
+    );
+  });
+
+  test("a failed fetch resolves undefined", async () => {
+    const { fetchPage } = fetcher(err(offline));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        expect(await store.loadInitial()).toBeUndefined();
+      },
+    );
+  });
+
+  test("a refresh started while another is in flight resolves undefined", async () => {
+    const answers: Array<(page: Result<Status[], ApiError>) => void> = [];
+    const fetchPage: FetchStatusPage = () =>
+      new Promise((resolve) => {
+        answers.push(resolve);
+      });
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        const first = store.refresh();
+        expect(await store.refresh()).toBeUndefined();
+        answers[0]?.(ok([status("s10")]));
+        expect((await first)?.applied).toBe(1);
+        expect(answers).toHaveLength(1);
+      },
+    );
+  });
+});
+
+describe("createSegmentStore with items lacking an id", () => {
+  test("a tail whose id is empty is no older-fetch cursor", async () => {
+    const { calls, fetchPage } = fetcher(ok([status("s10"), {}]));
+    await withStore(
+      () => createStatusStore(fetchPage),
+      async (store) => {
+        await store.loadInitial();
+        await store.loadOlder(0);
+        // Only the first load went out: no `max_id: ""` request.
+        expect(calls).toEqual([{}]);
       },
     );
   });

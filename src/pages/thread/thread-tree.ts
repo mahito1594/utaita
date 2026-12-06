@@ -33,7 +33,8 @@ export type ThreadRow = {
 };
 
 // `id` is optional in the generated type even though every real status carries
-// one (segments.ts holds the same note). Statuses are tracked by reference
+// one (`statusId` in src/pages/timeline/TimelinePage.tsx holds the same
+// note). Statuses are tracked by reference
 // rather than by id so that an id-less one still gets placed instead of
 // colliding with every other id-less one.
 const idOf = (status: Status): string | undefined => status.id;

@@ -6,18 +6,19 @@ import type { Segment } from "./segments";
 type Status = components["schemas"]["Status"];
 
 const status = (id: string): Status => ({ id });
-const segment = (...idList: string[]): Segment => ({
-  statuses: idList.map(status),
+const idOf = (s: Status): string => s.id ?? "";
+const segment = (...idList: string[]): Segment<Status> => ({
+  items: idList.map(status),
 });
 
 describe("gapBoundariesByTailId", () => {
   test("an empty segment list has no boundaries", () => {
-    expect(gapBoundariesByTailId([])).toEqual(new Map());
+    expect(gapBoundariesByTailId([], idOf)).toEqual(new Map());
   });
 
   test("a single segment has no gap below it", () => {
     const segments = [segment("s10", "s09")];
-    expect(gapBoundariesByTailId(segments)).toEqual(new Map());
+    expect(gapBoundariesByTailId(segments, idOf)).toEqual(new Map());
   });
 
   test("maps every non-last segment's tail id to its index", () => {
@@ -26,7 +27,7 @@ describe("gapBoundariesByTailId", () => {
       segment("s20", "s19"),
       segment("s10", "s09"),
     ];
-    expect(gapBoundariesByTailId(segments)).toEqual(
+    expect(gapBoundariesByTailId(segments, idOf)).toEqual(
       new Map([
         ["s29", 0],
         ["s19", 1],
@@ -36,7 +37,7 @@ describe("gapBoundariesByTailId", () => {
 
   test("the last segment's tail id is never a boundary, even alongside others", () => {
     const segments = [segment("s20", "s19"), segment("s10", "s09")];
-    const map = gapBoundariesByTailId(segments);
+    const map = gapBoundariesByTailId(segments, idOf);
     expect(map.has("s09")).toBe(false);
     expect(map.get("s19")).toBe(0);
   });
