@@ -1,5 +1,4 @@
 import {
-  createEffect,
   createMemo,
   createSignal,
   For,
@@ -19,8 +18,11 @@ import { failureMessage } from "../../entities/session/failure-message";
 import { authenticated } from "../../entities/session/session";
 import { StatusCard } from "../../entities/status/StatusCard";
 import type { Status } from "../../entities/status/types";
+import { GapMarker } from "../../ui/GapMarker";
+import { caughtUpRow, refreshNotice, visuallyHidden } from "../../ui/list-rows";
 import { noticeRow } from "../../ui/notice-row";
 import { outlineButton } from "../../ui/outline-button";
+import { Sentinel } from "../../ui/Sentinel";
 import { publishTimelineControls } from "./TimelineShell";
 import type { TimelineDefinition } from "./timelines";
 
@@ -95,234 +97,17 @@ const TimelineError = (props: { error: ApiError; onRetry: () => void }) => {
 // gone wrong) must not blank the timeline out from under the reader — it
 // surfaces as a small notice above the existing rows instead.
 const RefreshError = (props: { error: ApiError }) => (
-  <p
-    role="alert"
-    class={css({
-      bg: "error.subtle",
-      color: "error.default",
-      borderRadius: "md",
-      p: "2",
-      m: "3",
-      fontSize: "sm",
-      // Never a scroll-anchor candidate (ADR-0004 amendment): this row appears
-      // above existing rows and vanishes on a successful refresh — anchoring to
-      // it would slide the viewport.
-      overflowAnchor: "none",
-    })}
-  >
+  <p role="alert" class={refreshNotice}>
     {failureMessage(props.error, "newer posts", authenticated())}
   </p>
 );
 
-// Vertical padding is the enclosing row's (`sentinelRow`), not this line's —
-// stacking the two would leave the failure state taller than the loading state
-// it replaces in place.
-const inlineErrorRow = css({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "2",
-  color: "error.default",
-  fontSize: "sm",
-});
-
-// Shared by the gap marker and the sentinel's persistent buttons; the
-// recipe's `_disabled` styling covers both the click guard's semantic state
-// and the retry-in-flight look (the same `aria-disabled` keying as the bar's
-// refresh button in TimelineShell.tsx).
-const olderRetryButton = outlineButton({ tone: "neutral" });
-
-// Sits between two status rows, so it takes their inset and their closing
-// rule — a band in the same sequence rather than something laid over it.
-const gapRow = css({
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: "2",
-  px: "3",
-  py: "3",
-  borderBottomWidth: "1px",
-  borderColor: "border.default",
-  // Never a scroll-anchor candidate (ADR-0004 amendment): this row is
-  // created/destroyed as gaps open and close, so anchoring to it would
-  // slide the viewport. Anchoring should always land on a status row, whose
-  // DOM the flat `<For>` keeps stable.
-  overflowAnchor: "none",
-});
-
-// Sits at a segment boundary (a gap by definition, per the store's segment
-// model — no separate gap type). Clicking it fills the gap by extending the
-// *newer* segment's tail (`loadOlder(segmentIndex)`); once the fetch reaches
-// the older segment, `appendOlder` merges the two and this row's segment
-// boundary — and so this row itself — disappears.
-//
-// One persistent `<button>` across idle/loading/error, not a `<Show>`
-// swapping elements: the store clears a failure synchronously as a Retry
-// click dispatches, so an element swap would remove the clicked button and
-// drop keyboard focus to `<body>`. `aria-disabled` + no-op guard is the
-// same pattern as the refresh button in TimelineShell.tsx.
-const GapMarker = (props: {
-  loading: boolean;
-  error: ApiError | undefined;
-  onFill: () => void;
-}) => {
-  const handleClick = () => {
-    if (props.loading) return;
-    props.onFill();
-  };
-
-  return (
-    <div class={gapRow}>
-      <Show when={props.error}>
-        {(error) => (
-          <span
-            role="alert"
-            class={css({ color: "error.default", fontSize: "sm" })}
-          >
-            {failureMessage(error(), "older posts", authenticated())}
-          </span>
-        )}
-      </Show>
-      <button
-        type="button"
-        class={olderRetryButton}
-        aria-disabled={props.loading ? "true" : undefined}
-        onClick={handleClick}
-      >
-        {props.error !== undefined
-          ? "Retry"
-          : props.loading
-            ? "Loading missed posts…"
-            : "Load missed posts"}
-      </button>
-    </div>
-  );
-};
-
-// The list's own end while more is coming: no closing rule, since the last
-// status row's rule already sits above it and nothing follows.
-const sentinelRow = css({
-  display: "flex",
-  justifyContent: "center",
-  px: "3",
-  py: "3",
-  // Same reasoning as `gapRow`: this row must never be picked as the
-  // scroll anchor, or a tail-append would slide the viewport down by the
-  // inserted page's height instead of holding still on existing rows.
-  overflowAnchor: "none",
-});
-
-// Thin shim over IntersectionObserver: visibility alone decides to call
-// `props.onVisible`; the exhausted/in-flight/error guards live in
-// the store's `exhausted`/`loadingOlder` accessors and the caller's
-// `requestOlderAtTail` gate, not here. happy-dom's IntersectionObserver
-// never actually calls back — page tests substitute a fake that captures
-// this callback for manual invocation instead.
-const Sentinel = (props: {
-  loading: boolean;
-  error: ApiError | undefined;
-  onVisible: () => void;
-  // Distinct from `onVisible`: the visibility path is gated (exhausted /
-  // busy / failed — see `requestOlderAtTail`), while the Retry button is
-  // the user explicitly overriding a failure, so it goes straight to the
-  // store.
-  onRetry: () => void;
-}) => {
-  let target: HTMLDivElement | undefined;
-
-  // Keeps the error row (and its Retry button) mounted through a retry
-  // cycle. `props.error` goes briefly undefined the instant Retry
-  // dispatches — `fetchOlderFor` clears the segment's failure synchronously,
-  // before the fetch even starts (src/entities/segments/segment-store.ts) —
-  // so gating the row on
-  // `props.error` alone would swap it out for the plain "Loading more…" row
-  // mid-click and drop focus to `<body>`. `retrying` bridges that gap.
-  const [retrying, setRetrying] = createSignal(false);
-
-  // `defer: true`: only `loading`'s own transitions clear `retrying`, not
-  // the effect's first run — without it, the mount-time baseline (`loading`
-  // already settled to whatever it was) would immediately clear a
-  // `retrying` the click just set.
-  createEffect(
-    () => props.loading,
-    (loading) => {
-      if (!loading) setRetrying(false);
-    },
-    { defer: true },
-  );
-
-  const handleRetryClick = () => {
-    if (props.loading) return;
-    setRetrying(true);
-    props.onRetry();
-  };
-
-  onSettled(() => {
-    if (target === undefined) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) props.onVisible();
-    });
-    observer.observe(target);
-    return () => observer.disconnect();
-  });
-
-  return (
-    <div ref={target} class={sentinelRow}>
-      <Show when={props.error !== undefined || retrying()}>
-        <p
-          role={props.error === undefined ? undefined : "alert"}
-          class={inlineErrorRow}
-        >
-          <Show when={props.error}>
-            {(error) => failureMessage(error(), "older posts", authenticated())}
-          </Show>
-          <button
-            type="button"
-            class={olderRetryButton}
-            aria-disabled={props.loading ? "true" : undefined}
-            onClick={handleRetryClick}
-          >
-            {props.loading ? "Retrying…" : "Retry"}
-          </button>
-        </p>
-      </Show>
-      <Show when={props.error === undefined && !retrying() && props.loading}>
-        <p role="status" class={css({ color: "text.muted", fontSize: "sm" })}>
-          Loading more…
-        </p>
-      </Show>
-    </div>
-  );
-};
-
-const caughtUpRow = css({
-  color: "text.muted",
-  fontSize: "sm",
-  textAlign: "center",
-  px: "3",
-  py: "3",
-  // See `gapRow`/`sentinelRow`: this row replaces the sentinel once
-  // exhausted, and must be just as anchor-inert as the row it replaces.
-  overflowAnchor: "none",
-});
-
-// SR-only announcement channel for the manual refresh outcome. Focus stays
-// on the shell's refresh button (users hitting Enter twice in a row
-// shouldn't lose their place); the count of newly-loaded posts, or "no new
-// posts", is spoken through this aria-live region instead of by moving
-// focus. Refresh *failures* stay on `RefreshError` (role="alert"), so this
-// channel only carries the success/empty-success outcomes.
-const visuallyHidden = css({
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  padding: "0",
-  margin: "-1px",
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  borderWidth: "0",
-});
+// Failures of older-page fetches (gap fill and infinite scroll) are worded
+// here, where the session is known, and handed to the ui rows as text.
+const olderFailure = (error: ApiError | undefined): string | undefined =>
+  error === undefined
+    ? undefined
+    : failureMessage(error, "older posts", authenticated());
 
 export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
   // Claimed before the store exists, because what the frame hands back is what
@@ -463,9 +248,14 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
 
   return (
     <>
-      {/* SR-only channel for manual-refresh outcomes; see `visuallyHidden`
-            above. Kept permanently mounted so that updating its text
-            actually announces (a newly-mounted live region does not). */}
+      {/* SR-only channel for manual-refresh outcomes. Focus stays on the
+            bar's refresh button (users hitting Enter twice in a row
+            shouldn't lose their place); the count of newly-loaded posts, or
+            "no new posts", is spoken here instead of by moving focus.
+            Refresh *failures* stay on `RefreshError` (role="alert"), so this
+            channel only carries the success/empty-success outcomes. Kept
+            permanently mounted so that updating its text actually announces
+            (a newly-mounted live region does not). */}
       <p role="status" aria-live="polite" class={visuallyHidden}>
         {refreshAnnouncement()}
       </p>
@@ -520,8 +310,10 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
               {(gap) => (
                 <GapMarker
                   loading={store.loadingOlder(gap().index)}
-                  error={store.loadOlderError(gap().index)}
+                  errorMessage={olderFailure(store.loadOlderError(gap().index))}
                   onFill={() => void store.loadOlder(gap().index)}
+                  idleLabel="Load missed posts"
+                  loadingLabel="Loading missed posts…"
                 />
               )}
             </Show>
@@ -540,7 +332,9 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
         >
           <Sentinel
             loading={store.loadingOlder(lastSegmentIndex())}
-            error={store.loadOlderError(lastSegmentIndex())}
+            errorMessage={olderFailure(
+              store.loadOlderError(lastSegmentIndex()),
+            )}
             onVisible={requestOlderAtTail}
             onRetry={() => void store.loadOlder(lastSegmentIndex())}
           />

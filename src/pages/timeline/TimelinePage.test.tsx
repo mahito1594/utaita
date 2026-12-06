@@ -11,7 +11,7 @@ import { TimelineShell } from "./TimelineShell";
 import { home } from "./timelines";
 
 // happy-dom's IntersectionObserver constructs but never actually calls back
-// (see TimelinePage.tsx's Sentinel) — this fake stands in for the global so
+// (see src/ui/Sentinel.tsx) — this fake stands in for the global so
 // scroll-trigger tests can invoke the captured callback by hand instead.
 // jsdom does not implement IntersectionObserver at all (jsdom/jsdom#2032,
 // open), so switching test environments would not remove the need for this
@@ -533,7 +533,7 @@ test.each([
 );
 
 test("clicking Refresh keeps focus on the button while the request is in flight and after it settles", async () => {
-  // Contract: TimelineShell.tsx's refresh button never loses focus across a
+  // Contract: the bar's refresh button (src/ui/ListPanel.tsx) never loses focus across a
   // manual refresh — the outcome is announced through TimelinePage's live
   // region instead of a focus move.
   let releaseRefresh: (() => void) | undefined;
