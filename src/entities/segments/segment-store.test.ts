@@ -2,14 +2,17 @@ import { createRoot } from "solid-js";
 import { describe, expect, test } from "vitest";
 import type { ApiError } from "../../api/client";
 import { err, ok, type Result } from "../../api/result";
-import type { Status } from "../../entities/status/types";
-import type { Segment } from "./segments";
+import type { components } from "../../api/schema";
 import {
   createTimelineStore,
+  type FetchTimelinePage,
+  type TimelinePageParams,
   type TimelineSnapshot,
   type TimelineStore,
-} from "./timeline-store";
-import type { FetchTimelinePage, TimelinePageParams } from "./timelines";
+} from "./segment-store";
+import type { Segment } from "./segments";
+
+type Status = components["schemas"]["Status"];
 
 // Ids are fixed-length and lexicographically ordered so that reading them in
 // a fixture matches the newest-first order the store keeps them in.

@@ -6,7 +6,7 @@
 ## Context
 
 The same status is held in five places, each as its own object: the timeline
-segments (`src/pages/timeline/timeline-store.ts`), the cursor list behind a
+segments (`src/entities/segments/segment-store.ts`), the cursor list behind a
 profile's posts and follow lists (`src/pages/profile/cursor-list-store.ts`),
 the pinned strip's `query()` (`src/pages/profile/ProfilePage.tsx`), the
 thread's `query()` (`src/pages/thread/thread-query.ts`), and the retention
