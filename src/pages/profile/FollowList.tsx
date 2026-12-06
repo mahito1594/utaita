@@ -6,6 +6,7 @@ import { SignInButton } from "../../entities/session/SignInButton";
 import { authenticated, offersSignIn } from "../../entities/session/session";
 import { ErrorCard } from "../../ui/ErrorCard";
 import { noticeRow } from "../../ui/notice-row";
+import { Sentinel } from "../../ui/Sentinel";
 import { AccountRow } from "./AccountRow";
 import {
   type CursorListSnapshot,
@@ -17,7 +18,7 @@ import {
   listHidden,
 } from "./follow-list";
 import { fetchFollowList } from "./follow-list-api";
-import { loadingRow, PostsSentinel, useProfileAcct } from "./ProfilePage";
+import { loadingRow, olderFailure, useProfileAcct } from "./ProfilePage";
 import type { Account } from "./profile-api";
 import { profileQuery } from "./profile-query";
 
@@ -163,9 +164,9 @@ export const FollowList = (props: { list: ListDefinition }) => {
         {/* No closing row when the list ends: unlike the post list, there is
             nothing left to say once the last account is on screen. */}
         <Show when={!store.exhausted()}>
-          <PostsSentinel
+          <Sentinel
             loading={store.loadingOlder()}
-            error={store.loadOlderError()}
+            errorMessage={olderFailure(store.loadOlderError())}
             onVisible={requestOlder}
             onRetry={() => void store.loadOlder()}
           />

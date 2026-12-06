@@ -27,7 +27,7 @@ import { preloadProfile } from "./profile-query";
 import { posts } from "./profile-tabs";
 
 // happy-dom's IntersectionObserver constructs but never calls back (see
-// ProfilePage.tsx's PostsSentinel); this fake stands in for the global so the
+// src/ui/Sentinel.tsx); this fake stands in for the global so the
 // tail-load trigger can be fired by hand.
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];

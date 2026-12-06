@@ -1,9 +1,7 @@
 import { revalidate, useMatch, useParams } from "@solidjs/router";
 import {
   createContext,
-  createEffect,
   createMemo,
-  createSignal,
   For,
   isPending,
   Loading,
@@ -23,7 +21,7 @@ import { StatusCard } from "../../entities/status/StatusCard";
 import type { Status } from "../../entities/status/types";
 import { ErrorCard } from "../../ui/ErrorCard";
 import { noticeRow } from "../../ui/notice-row";
-import { outlineButton } from "../../ui/outline-button";
+import { Sentinel } from "../../ui/Sentinel";
 import {
   type CursorListSnapshot,
   createCursorListStore,
@@ -35,7 +33,7 @@ import { pinnedQuery, profileQuery } from "./profile-query";
 import { type ProfileTab, profileTabPath, profileTabs } from "./profile-tabs";
 
 // The plane the profile is drawn on, built like the timeline's panel
-// (TimelineShell.tsx): full-bleed on mobile by escaping `main`'s px-4/py-4
+// (src/ui/ListPanel.tsx): full-bleed on mobile by escaping `main`'s px-4/py-4
 // (App.tsx), framed from `md` up, where the column is capped.
 const plane = css({
   bg: "bg.surface",
@@ -49,7 +47,7 @@ const plane = css({
     borderRadius: "md",
     // The header image is the plane's own top edge, so the frame has to clip
     // it or its square corners would cut across the rounded ones. Safe here in
-    // a way it would not be in TimelineShell: nothing inside this plane is
+    // a way it would not be in ListPanel.tsx: nothing inside this plane is
     // `position: sticky`, so there is no containing block to re-scope.
     overflow: "hidden",
   },
@@ -106,30 +104,6 @@ export const loadingRow = css({ minH: "100dvh" });
 const retryable = (error: ApiError): boolean =>
   error.kind === "network" || error.status !== 404;
 
-// The list's own end while more is coming: no closing rule, since the last
-// post row's rule already sits above it and nothing follows.
-const sentinelRow = css({
-  display: "flex",
-  justifyContent: "center",
-  px: "3",
-  py: "3",
-  // Never a scroll-anchor candidate (ADR-0004 amendment): anchoring to a row
-  // that is replaced as the list grows would slide the viewport instead of
-  // holding still on the posts around it.
-  overflowAnchor: "none",
-});
-
-// Vertical padding is the enclosing row's, not this line's — stacking the two
-// would leave the failure state taller than the loading state it replaces.
-const inlineErrorRow = css({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "2",
-  color: "error.default",
-  fontSize: "sm",
-});
-
 const endOfPostsRow = css({
   color: "text.muted",
   fontSize: "sm",
@@ -141,82 +115,14 @@ const endOfPostsRow = css({
   overflowAnchor: "none",
 });
 
-// Thin shim over IntersectionObserver: visibility alone decides to call
-// `props.onVisible`; the exhausted/in-flight/failed guards live in the store
-// and in the caller's `requestOlder` gate. happy-dom's IntersectionObserver
-// never actually calls back — page tests substitute a fake that captures this
-// callback for manual invocation instead.
-export const PostsSentinel = (props: {
-  loading: boolean;
-  error: ApiError | undefined;
-  onVisible: () => void;
-  // Distinct from `onVisible`, which is gated on the current state: Retry is
-  // the user overriding a failure, so it goes straight to the store.
-  onRetry: () => void;
-}) => {
-  let target: HTMLDivElement | undefined;
-
-  // Keeps the error row (and its Retry button) mounted through a retry cycle.
-  // `props.error` goes undefined the instant Retry dispatches — the store
-  // clears it before the fetch starts (cursor-list-store.ts) — so gating the
-  // row on `props.error` alone would swap it for the plain "Loading more…" row
-  // mid-click and drop focus to `<body>`. `retrying` bridges that gap.
-  const [retrying, setRetrying] = createSignal(false);
-
-  // `defer: true`: only `loading`'s own transitions clear `retrying`, not the
-  // effect's first run, which would otherwise clear the flag the click just
-  // set.
-  createEffect(
-    () => props.loading,
-    (loading) => {
-      if (!loading) setRetrying(false);
-    },
-    { defer: true },
-  );
-
-  const handleRetryClick = () => {
-    if (props.loading) return;
-    setRetrying(true);
-    props.onRetry();
-  };
-
-  onSettled(() => {
-    if (target === undefined) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) props.onVisible();
-    });
-    observer.observe(target);
-    return () => observer.disconnect();
-  });
-
-  return (
-    <div ref={target} class={sentinelRow}>
-      <Show when={props.error !== undefined || retrying()}>
-        <p
-          role={props.error === undefined ? undefined : "alert"}
-          class={inlineErrorRow}
-        >
-          <Show when={props.error}>
-            {(error) => failureMessage(error(), "older posts", authenticated())}
-          </Show>
-          <button
-            type="button"
-            class={outlineButton({ tone: "neutral" })}
-            aria-disabled={props.loading ? "true" : undefined}
-            onClick={handleRetryClick}
-          >
-            {props.loading ? "Retrying…" : "Retry"}
-          </button>
-        </p>
-      </Show>
-      <Show when={props.error === undefined && !retrying() && props.loading}>
-        <p role="status" class={css({ color: "text.muted", fontSize: "sm" })}>
-          Loading more…
-        </p>
-      </Show>
-    </div>
-  );
-};
+// Failures of older-page fetches, worded here where the session is known and
+// handed to the ui sentinel as text. FollowList.tsx shares it.
+export const olderFailure = (
+  error: ApiError | undefined,
+): string | undefined =>
+  error === undefined
+    ? undefined
+    : failureMessage(error, "older posts", authenticated());
 
 /**
  * The pinned posts an account chose to open its Posts tab with, above the
@@ -391,9 +297,9 @@ export const ProfilePosts = (props: { tab: ProfileTab }) => {
             </p>
           }
         >
-          <PostsSentinel
+          <Sentinel
             loading={store.loadingOlder()}
-            error={store.loadOlderError()}
+            errorMessage={olderFailure(store.loadOlderError())}
             onVisible={requestOlder}
             onRetry={() => void store.loadOlder()}
           />

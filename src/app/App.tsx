@@ -70,7 +70,7 @@ const preloadWhoListsRoute: RoutePreloadFunc<WhoListsArrival> = (args) => {
 // Single centered column, capped only from `md` up (app-shell wireframe
 // decision); shared by header and main so their edges align. Below `md` the
 // column is full viewport width — this is the invariant the timeline's
-// panel/bar treatment keys off of (TimelineShell.tsx): the flush, full-bleed
+// panel/bar treatment keys off of (src/ui/ListPanel.tsx): the flush, full-bleed
 // bar is only correct exactly while the column is uncapped, so both key off
 // the same `md` condition instead of syncing a width literal across files.
 const column = { maxWidth: { md: "600px" }, mx: "auto", px: "4" } as const;
@@ -234,10 +234,10 @@ const NotFound = () => (
 // Scroll restoration is on by default with the browser history this router
 // uses: it records `window.scrollY` per history entry and restores it once
 // routing settles after a pop. The scrolling container is the document —
-// which is why TimelineShell's panel must never clip — so that offset is the
-// whole story, and no hand-rolled save/restore is needed. It only applies to
-// back/forward: a push (a switcher tab) still lands at the top, which is the
-// intended behavior for switching timelines.
+// which is why the list panel (src/ui/ListPanel.tsx) must never clip — so that
+// offset is the whole story, and no hand-rolled save/restore is needed. It
+// only applies to back/forward: a push (a switcher tab) still lands at the
+// top, which is the intended behavior for switching timelines.
 //
 // `intentPreload`: links warm their route's code and data on hover, focus,
 // or touch, so a conversation's requests start before the click lands.

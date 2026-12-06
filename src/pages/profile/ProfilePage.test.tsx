@@ -31,7 +31,7 @@ import {
 } from "./profile-tabs";
 
 // happy-dom's IntersectionObserver constructs but never actually calls back
-// (see ProfilePage.tsx's PostsSentinel) — this fake stands in for the global so
+// (see src/ui/Sentinel.tsx) — this fake stands in for the global so
 // scroll-trigger tests can invoke the captured callback by hand instead.
 // jsdom does not implement IntersectionObserver at all (jsdom/jsdom#2032,
 // open), so switching test environments would not remove the need for this

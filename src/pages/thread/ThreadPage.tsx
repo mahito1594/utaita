@@ -74,7 +74,7 @@ const ThreadError = (props: { error: ApiError; onRetry: () => void }) => {
 };
 
 // The plane the conversation is drawn on, built exactly like the timeline's
-// panel (TimelineShell.tsx) — full-bleed on mobile by escaping `main`'s px-4
+// panel (src/ui/ListPanel.tsx) — full-bleed on mobile by escaping `main`'s px-4
 // (App.tsx), bordered and rounded from `md` up, where "the panel is capped"
 // and "the column is capped" are the same condition by construction. Sharing
 // the construction is the point: a de-carded row needs a surface under it, and
@@ -92,7 +92,7 @@ const planeShape = {
 } as const;
 
 // Body of a plane: no padding and no gap of its own, so the rules the rows
-// draw span it and the rows carry the inset (TimelineShell's `panelBody`).
+// draw span it and the rows carry the inset (ListPanel.tsx's `panelBody`).
 const rowColumn = {
   display: "flex",
   flexDirection: "column",
@@ -108,7 +108,7 @@ const list = css({ ...rowColumn, ...planeShape });
 const detachedPlane = css({ ...planeShape, mt: "4" });
 const detachedRows = css(rowColumn);
 
-// The plane's top edge, built like the timeline bar's (TimelineShell.tsx) —
+// The plane's top edge, built like the timeline bar's (src/ui/ListPanel.tsx) —
 // same inset as the rows below it, same top radius standing in for the clip
 // the plane must not do — but not sticky: it heads a section of a page that
 // scrolls past, not a panel the reader keeps working in.
@@ -172,7 +172,7 @@ const rowShape = {
   // full-bleed edge.
   _last: { borderBottomWidth: "0" },
   md: {
-    // Neither plane clips its content (TimelineShell.tsx), so the rows at the
+    // Neither plane clips its content (src/ui/ListPanel.tsx), so the rows at the
     // ends round their own corners the way the timeline's bar does — a square
     // spine, or the subject's square background, would otherwise cut across
     // the panel's rounded corners.

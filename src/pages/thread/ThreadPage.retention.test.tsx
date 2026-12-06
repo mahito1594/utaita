@@ -23,7 +23,7 @@ import { ThreadPage } from "./ThreadPage";
 import { preloadThread } from "./thread-query";
 
 // happy-dom's IntersectionObserver constructs but never calls back (see
-// TimelinePage.tsx's Sentinel); this fake stands in for the global so the
+// src/ui/Sentinel.tsx); this fake stands in for the global so the
 // tail-load trigger can be fired by hand.
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
