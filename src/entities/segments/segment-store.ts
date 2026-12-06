@@ -1,8 +1,23 @@
 import { type Accessor, createMemo, createSignal } from "solid-js";
 import type { ApiError } from "../../api/client";
 import { PAGE_LIMIT } from "../../api/pagination";
+import type { Result } from "../../api/result";
+import type { components } from "../../api/schema";
 import { appendOlder, applyRefresh, type Segment } from "./segments";
-import type { FetchTimelinePage } from "./timelines";
+
+type Status = components["schemas"]["Status"];
+
+// The store's own paging vocabulary: every fetchPage wrapper plugs an
+// endpoint into this same shape, so the store stays endpoint-agnostic.
+export type TimelinePageParams = {
+  since_id?: string;
+  max_id?: string;
+  limit?: number;
+};
+
+export type FetchTimelinePage = (
+  params: TimelinePageParams,
+) => Promise<Result<Status[], ApiError>>;
 
 /**
  * Content a store can resume from instead of fetching its first page: the
@@ -91,7 +106,8 @@ export type TimelineStore = {
 //
 // `fetchPage` is injected rather than hardcoded to one endpoint: the store's
 // paging logic (segments, gap detection, queued older-fetches) is the same
-// regardless of which timeline's page the caller supplies (timelines.ts).
+// regardless of which timeline's page the caller supplies
+// (src/pages/timeline/timelines.ts).
 export const createTimelineStore = (
   fetchPage: FetchTimelinePage,
   initial?: TimelineSnapshot,

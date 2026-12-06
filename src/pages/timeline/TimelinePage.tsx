@@ -10,14 +10,17 @@ import {
 import { css } from "../../../styled-system/css";
 import type { ApiError } from "../../api/client";
 import { claimRetentionFrame } from "../../entities/retention/retention";
+import { gapBoundariesByTailId } from "../../entities/segments/gap-lookup";
+import {
+  createTimelineStore,
+  type TimelineSnapshot,
+} from "../../entities/segments/segment-store";
 import { failureMessage } from "../../entities/session/failure-message";
 import { authenticated } from "../../entities/session/session";
 import { StatusCard } from "../../entities/status/StatusCard";
 import { noticeRow } from "../../ui/notice-row";
 import { outlineButton } from "../../ui/outline-button";
-import { gapBoundariesByTailId } from "./gap-lookup";
 import { publishTimelineControls } from "./TimelineShell";
-import { createTimelineStore, type TimelineSnapshot } from "./timeline-store";
 import type { TimelineDefinition } from "./timelines";
 
 // The list's unit of rhythm (docs/design/timeline-density.md): a status is a

@@ -1,19 +1,9 @@
-import { type ApiError, client, toResult } from "../../api/client";
-import type { Result } from "../../api/result";
-import type { Status } from "../../entities/status/types";
+import { client, toResult } from "../../api/client";
+import type { FetchTimelinePage } from "../../entities/segments/segment-store";
 
-// The store's own paging vocabulary (timeline-store.ts): every fetchPage
-// below is a thin wrapper that plugs an endpoint into this same shape, so
-// the store stays endpoint-agnostic.
-export type TimelinePageParams = {
-  since_id?: string;
-  max_id?: string;
-  limit?: number;
-};
-
-export type FetchTimelinePage = (
-  params: TimelinePageParams,
-) => Promise<Result<Status[], ApiError>>;
+// Every fetchPage below is a thin wrapper that plugs an endpoint into the
+// store's paging vocabulary (src/entities/segments/segment-store.ts), so the
+// store stays endpoint-agnostic.
 
 export type TimelineDefinition = {
   label: string;
