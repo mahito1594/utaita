@@ -189,7 +189,7 @@ importers:
     dependencies:
       '@lucide/solid':
         specifier: ^1.77.0
-        version: 1.93.0(solid-js@2.0.5)
+        version: 1.94.0(solid-js@2.0.5)
       '@solidjs/router':
         specifier: ^2.0.1
         version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
@@ -425,8 +425,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lucide/solid@1.93.0':
-    resolution: {integrity: sha512-tUsrn89ot39VYMkU6RGuuHuvAOZQpSAfHf9qt9YxclaDUYztD2OTxo6d3TkLtTjHRn1dZOLB1jnxbr1ZcRyRFw==}
+  '@lucide/solid@1.94.0':
+    resolution: {integrity: sha512-QjBSx+3VxCa2AQj/Z1QKRm5BdA2vJxJnFKwFO+UVx5adEpQhFUKlKVGD4rweWFtnHGh8t2GK6JLESVReN2ziRw==}
     peerDependencies:
       solid-js: ^2.0.0-rc.0
 
@@ -2089,7 +2089,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@lucide/solid@1.93.0(solid-js@2.0.5)':
+  '@lucide/solid@1.94.0(solid-js@2.0.5)':
     dependencies:
       solid-js: 2.0.5
 
