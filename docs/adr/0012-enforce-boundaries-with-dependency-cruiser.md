@@ -96,6 +96,17 @@ Options considered:
 - dependency-cruiser's `swc` parser — experimental, marked for removal, and
   not documented to support `tsPreCompilationDeps`.
 
+## Amendment (2026-12-27): back to one TypeScript
+
+TypeScript 7.1 ships a compiler API, and dependency-cruiser accepts
+`>=7.1 <8` since 18.8.0. The `packageExtensions` entry and the
+`renovate.json` rule from the previous amendment are removed;
+dependency-cruiser now resolves the project's own `typescript`. The
+module graph of `src/` was identical under TypeScript 6.0.2 and 7.1.2.
+
+`scripts/check-deps.mjs` stays: an unsupported or missing compiler (the next
+TypeScript major, for instance) still only produces a warning upstream.
+
 ## References
 
 - [ADR-0010](./0010-directory-structure.md) — the boundary rules being
