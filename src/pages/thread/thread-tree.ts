@@ -235,9 +235,16 @@ const detachedRowsOf = (
   placed: Set<Status>,
   spine: ReadonlySet<Status>,
 ): Status[] => {
-  const detached = union.filter(
-    (status) => !placed.has(status) && !climbsTo(status, byId, spine),
-  );
+  // On entry `placed` is what the view draws: the spine plus the subject's
+  // descendants. Replies on other branches are not drawn, but they are the
+  // same conversation, so a quote of one ties a run to it just as well.
+  const connected = new Set(placed);
+  const detached: Status[] = [];
+  for (const status of union) {
+    if (placed.has(status)) continue;
+    if (climbsTo(status, byId, spine)) connected.add(status);
+    else detached.push(status);
+  }
   const detachedSet = new Set(detached);
   // A detached status whose parent is detached too belongs under that parent,
   // not at the head of a run of its own.
@@ -247,10 +254,6 @@ const detachedRowsOf = (
       return target.kind !== "status" || !detachedSet.has(target.status);
     })
     .sort(byTime);
-
-  // On entry `placed` is the connected conversation: the spine plus the
-  // subject's descendants.
-  const connected = new Set(placed);
 
   const runs: Status[][] = [];
   const draw = (head: Status): void => {
