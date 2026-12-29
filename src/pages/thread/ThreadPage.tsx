@@ -18,6 +18,7 @@ import {
 import { css } from "../../../styled-system/css";
 import type { ApiError } from "../../api/client";
 import type { Result } from "../../api/result";
+import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import {
   useCanGoBack,
   useRetentionFrameMarker,
@@ -342,6 +343,18 @@ export const ThreadPage = () => {
   const [subjectElement, setSubjectElement] = createSignal<HTMLElement>();
   let landed: object | undefined;
 
+  // A link here lands on the opened post, which the effect below also focuses
+  // on a first load, or on the heading when there is no post to show. Keyed by
+  // the post, since opening another one keeps this page mounted.
+  let headingEl: HTMLHeadingElement | undefined;
+  useArrivalLanding(
+    () => {
+      const element = subjectElement();
+      return element?.isConnected ? element : headingEl;
+    },
+    () => params.id,
+  );
+
   // Scrolling the subject into view waits for the router to finish its own
   // scrolling, which happens once routing settles: a push ends at the top of
   // the document, and there is no offset to hold before the ancestors above
@@ -552,7 +565,10 @@ export const ThreadPage = () => {
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
         </Show>
-        <h2 class={css({ fontSize: "sm", fontWeight: "semibold" })}>
+        <h2
+          ref={headingEl}
+          class={css({ fontSize: "sm", fontWeight: "semibold" })}
+        >
           Conversation
         </h2>
       </div>

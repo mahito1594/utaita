@@ -7,6 +7,7 @@ import {
   useContext,
 } from "solid-js";
 import { css } from "../../../styled-system/css";
+import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import { ListPanel } from "../../ui/ListPanel";
 import { bubble, federated, home, local } from "./timelines";
 
@@ -86,6 +87,12 @@ export const TimelineShell = (props: ParentProps) => {
       setControls((current) => (current === withdrawn ? undefined : current)),
   };
 
+  // No heading names a timeline, so the current tab is where a link lands.
+  let navEl: HTMLElement | undefined;
+  useArrivalLanding(
+    () => navEl?.querySelector<HTMLElement>("[aria-current=page]") ?? undefined,
+  );
+
   const loading = () => controls()?.loading() ?? false;
 
   // ListPanel already drops clicks while `loading` is true (its
@@ -98,7 +105,7 @@ export const TimelineShell = (props: ParentProps) => {
     <ControlsChannelContext value={channel}>
       <ListPanel
         barStart={
-          <nav aria-label="Timelines" class={timelineNav}>
+          <nav ref={navEl} aria-label="Timelines" class={timelineNav}>
             <a href={home.path} class={timelineNavLink}>
               {home.label}
             </a>

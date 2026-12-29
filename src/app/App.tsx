@@ -7,6 +7,7 @@ import {
 } from "@solidjs/router";
 import { Errored, Loading, type ParentProps, Show } from "solid-js";
 import { css, cx } from "../../styled-system/css";
+import { ArrivalFocus } from "../entities/arrival/arrival-focus";
 import { Retention } from "../entities/retention/retention";
 import { REDIRECT_PATH } from "../entities/session/oauth";
 import { SignInButton } from "../entities/session/SignInButton";
@@ -79,6 +80,7 @@ const Layout = (props: ParentProps) => {
   // The gate screen carries its own way in, so the header hides its "Log in"
   // on those paths only; a page's error row may still offer a second one.
   const onGateScreen = () => gateScreenPaths.has(location.pathname);
+  let mainEl: HTMLElement | undefined;
 
   return (
     <>
@@ -140,20 +142,22 @@ const Layout = (props: ParentProps) => {
           </div>
         </div>
       </header>
-      <main class={css({ ...column, py: "4" })}>
-        <Errored
-          fallback={(err) => <p>Something went wrong: {String(err())}</p>}
-        >
-          <Loading
-            fallback={
-              <p role="status" class={css({ color: "text.muted" })}>
-                Loading…
-              </p>
-            }
+      <main ref={mainEl} class={css({ ...column, py: "4" })}>
+        <ArrivalFocus fallback={() => mainEl}>
+          <Errored
+            fallback={(err) => <p>Something went wrong: {String(err())}</p>}
           >
-            {props.children}
-          </Loading>
-        </Errored>
+            <Loading
+              fallback={
+                <p role="status" class={css({ color: "text.muted" })}>
+                  Loading…
+                </p>
+              }
+            >
+              {props.children}
+            </Loading>
+          </Errored>
+        </ArrivalFocus>
       </main>
     </>
   );
