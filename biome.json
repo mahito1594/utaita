@@ -36,6 +36,9 @@
     {
       "path": "./biome-plugins/no-as.grit",
       "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"]
+    },
+    {
+      "path": "./biome-plugins/no-vi-mock.grit"
     }
   ],
   "javascript": {

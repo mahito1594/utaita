@@ -71,7 +71,8 @@ const readErrorBox = css({
 });
 
 // Below the last unread row: where what was new on arrival ends. Never a
-// scroll-anchor candidate (ADR-0004 amendment) — it moves as rows turn read.
+// scroll-anchor candidate (docs/architecture/data-fetching.md) — it moves as
+// rows turn read.
 const earlierRow = css({
   fontSize: "xs",
   color: "text.muted",
@@ -208,8 +209,9 @@ export const NotificationsPage = () => {
   // Settling: after the first load and after each Refresh, older pages are
   // loaded until `readPlan` allows the mark-read. Every step decides from the
   // segments the store handed back, never from `store.segments()`: a signal
-  // write reads back only after the next flush (ADR-0017), so the list read
-  // here would still be the old one.
+  // write reads back only after the next flush
+  // (docs/architecture/data-fetching.md), so the list read here would still be
+  // the old one.
   //
   // One settling at a time: a Refresh starts a new one and the older one
   // stops at its next step. When a page fails, settling pauses; the row
@@ -411,7 +413,7 @@ export const NotificationsPage = () => {
 
       {/* One flat list keyed by the notification objects, which the store
           keeps by reference: rows (and the browser's scroll anchors) survive
-          refreshes, merges and rows turning read (ADR-0004 amendment). A gap
+          refreshes, merges and rows turning read. A gap
           marker, then the divider, follow the row they belong after. */}
       <For each={items()}>
         {(notification) => (

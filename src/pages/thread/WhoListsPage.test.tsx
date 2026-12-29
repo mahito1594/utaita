@@ -2,7 +2,7 @@
 // The accounts behind a post's favourite and boost counts, as a reader opens
 // them: the tab bar over the three lists, the rows, the empty answer, the
 // failure path, and the way back to the post. Page-level with MSW as the only
-// seam (ADR-0009).
+// seam.
 import { memoryHistory, query } from "@solidjs/router";
 import { cleanup, waitFor, within } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
@@ -22,7 +22,7 @@ import { accountListQuery, preloadWhoLists } from "./who-lists-query";
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
-// repo (ADR-0002 amendment).
+// repo (docs/architecture/testing.md).
 const SUBJECT_ID = "110000000000000002";
 
 const subject: Status = {
@@ -86,7 +86,7 @@ const heartGroup: ReactionGroup = {
 // here.
 const listRequests: URL[] = [];
 
-// MSW is the only mock seam (ADR-0009): tests exercise the real client,
+// MSW is the only mock seam: tests exercise the real client,
 // toResult, query and page rendering; only HTTP is simulated.
 const server = setupServer();
 
@@ -388,7 +388,7 @@ test("the empty copy is never drawn on the way to a missing post's error", async
   expect(drawn.join("\n")).toContain("Couldn't find this post");
   expect(drawn.join("\n")).not.toContain(favourites.empty);
   // Nor did the layout's boundary fall back: the navigation was held, which
-  // scroll restoration rests on (ADR-0017).
+  // scroll restoration rests on (docs/architecture/data-fetching.md).
   expect(drawn.join("\n")).not.toContain("Routing…");
 });
 

@@ -12,5 +12,5 @@ hardcoded; any Akkoma instance should be able to install it.
 | [roadmap.md](./roadmap.md) | Goal, current status, unfinished stories and the Icebox (in Japanese; bugs are tracked as GitHub issues) |
 | [akkoma-quirks.md](./akkoma-quirks.md) | Akkoma behavior the client works around, with how and when each was confirmed |
 | [process.md](./process.md) | Phase lifecycle and session workflow |
-| [adr/](./adr/) | Architecture Decision Records |
+| [architecture/](./architecture/) | Decisions that span the codebase, one topic per file, stating what holds now |
 | [design.md](./design.md) | Visual principles and layout rules |

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// Where focus is after a navigation (docs/adr/0018-focus-on-navigation.md):
+// Where focus is after a navigation (docs/architecture/in-app-navigation.md):
 // the real App composition, as the rule spans every page; only HTTP is
-// simulated via MSW (ADR-0009).
+// simulated via MSW.
 import { query } from "@solidjs/router";
 import { cleanup, render, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";

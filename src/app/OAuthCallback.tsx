@@ -23,8 +23,9 @@ export const OAuthCallback = () => {
   const finish = async () => {
     const params = parseCallbackParams(location.search);
     // A sign-in this tab started outranks a stored token, which may be the
-    // expired one being replaced — a 401 never clears it (ADR-0015). Its
-    // refusal is reported too, not swallowed by that token.
+    // expired one being replaced — a 401 never clears it
+    // (docs/architecture/anonymous-access.md). Its refusal is reported too, not
+    // swallowed by that token.
     const returning = params.kind !== "invalid" && signInPending();
     // Any other signed-in arrival (history, a bookmark, a sign-in finished in
     // another tab) has nothing to exchange; land, on this tab's own saved path.

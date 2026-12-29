@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // jsdom, not happy-dom: DOMPurify silently degrades to a no-op under
-// happy-dom (isSupported reports true but script/onclick survive), verified
-// 2026-07-13 with happy-dom 20.10.6 + dompurify 3.4.12.
+// happy-dom (isSupported reports true but a <script> element survives),
+// verified 2026-12-29 with happy-dom 21.0.4 + dompurify 3.5.2.
 import { describe, expect, test } from "vitest";
 import { renderContent } from "./content";
 import type { Emoji } from "./emoji";

@@ -1,4 +1,4 @@
-// Pure-logic tests: no DOM, no mocks (ADR-0009).
+// Pure-logic tests: no DOM, no mocks.
 import { describe, expect, test } from "vitest";
 import {
   buildAuthorizeUrl,

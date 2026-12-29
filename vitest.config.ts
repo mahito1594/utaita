@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 // dev proxy, and keeping them apart means the proxy's env loading can't leak
 // into test runs. Suites run in vitest's default node environment unless they
 // opt in per file via @vitest-environment — happy-dom, or jsdom where
-// DOMPurify requires it (ADR-0009).
+// DOMPurify requires it.
 export default defineConfig({
   plugins: [
     solid({

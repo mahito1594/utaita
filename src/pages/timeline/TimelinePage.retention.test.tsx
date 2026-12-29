@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // What survives leaving the timeline and coming back. The retention stack is
 // only observable through the page rebuilt on return, so these are page-level
-// tests (ADR-0009): the accumulated pages are still on screen, no request was
+// tests: the accumulated pages are still on screen, no request was
 // re-issued, and the resumed page can still load older content — the last one
 // being the canary for a store held across the disposal of the page that
 // created it, whose memos would come back frozen.

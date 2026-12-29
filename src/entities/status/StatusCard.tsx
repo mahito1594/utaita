@@ -118,7 +118,8 @@ export const StatusCard = (props: {
   const spoiler = () => subject().spoiler_text ?? "";
   const [cwExpanded, setCwExpanded] = createSignal(false);
   const bodyId = createUniqueId();
-  // "_" is Akkoma's placeholder for replies whose parent is unfetched (docs/akkoma-quirks.md) — it still marks the status as a reply.
+  // "_" is Akkoma's placeholder for replies whose parent is unfetched
+  // (docs/akkoma-quirks.md) — it still marks the status as a reply.
   const replyTo = () =>
     subject().in_reply_to_id != null
       ? (subject().pleroma?.in_reply_to_account_acct ?? null)
@@ -165,7 +166,7 @@ export const StatusCard = (props: {
 
   // Remote posts only, and only where this card is the post being read: the
   // secondary, explicitly external way to what this instance cannot show
-  // (docs/adr/0011-default-actions-stay-in-app.md). Same derivation as
+  // (docs/architecture/in-app-navigation.md). Same derivation as
   // `origin()` in src/pages/profile/ProfileHeader.tsx, duplicated concretely
   // (second occurrence) — the scheme gate is also what makes the host safe to
   // read back off the parsed URL.
@@ -445,7 +446,7 @@ export const StatusCard = (props: {
           emojis={subject().emojis ?? []}
           mentions={subject().mentions ?? []}
           // With a quote card below, the server's "RE:" link would duplicate
-          // the quoted URL (ADR-0007); without one it stays as the fallback.
+          // the quoted URL; without one it stays as the fallback.
           hasQuoteCard={subject().quote != null}
         />
         <Show when={subject().poll}>

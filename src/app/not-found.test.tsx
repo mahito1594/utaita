@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // A path no route matches, as a reader opens it: the real App composition,
-// only HTTP simulated via MSW (ADR-0009).
+// only HTTP simulated via MSW.
 import { query } from "@solidjs/router";
 import { cleanup, render } from "@solidjs/testing-library";
 import { HttpResponse, http } from "msw";

@@ -35,10 +35,11 @@ const collectText = (node: Node, parts: string[]): void => {
  * notification: paragraphs, line breaks and runs of whitespace collapse to
  * single spaces, links and quotes keep only their text.
  *
- * The body goes through `renderContent` first, so sanitizing (ADR-0013), the
- * failed-parse fallback and the quote-inline strip stay in that one place.
- * No emoji list is passed, so `:shortcode:` survives as text for the caller's
- * EmojiText to turn into images.
+ * The body goes through `renderContent` first, so sanitizing
+ * (docs/architecture/html-sanitizing.md), the failed-parse fallback and the
+ * quote-inline strip stay in that one place. No emoji list is passed, so
+ * `:shortcode:` survives as text for the caller's EmojiText to turn into
+ * images.
  */
 export const plainExcerpt = (html: string): string => {
   const parts: string[] = [];

@@ -6,11 +6,13 @@
 
 Akkoma のモダンな Web frontend を作る。静的ファイルとして配布し、インスタンス自身が `$instance_static/frontends/<name>/<ref>` から配信する。API は常に同一オリジンを前提とし、インスタンス選択 UI は持たない。開発と dogfooding はリファレンスインスタンスで行うが、インスタンス固有の値はハードコードしない。
 
+Akkoma 固有の拡張 (絵文字リアクション、bubble タイムライン、公開範囲 `local`) は自由に使う。Mastodon サーバとの互換性は目標にしない。インスタンスを選んで接続するスタンドアロン配信も、現在のスコープには入れない。
+
 ## 技術スタック
 
 - SolidJS 2 と @solidjs/router 2、Vite、Panda CSS、Biome、pnpm を使う。
 - API 型はコミット済みの `src/api/schema.d.ts` を openapi-fetch から使う。この型を再生成する手段は現在ない ([#120](https://github.com/mahito1594/utaita/issues/120))。インスタンスが配信する spec の写しは `openapi.json` にある。
-- データ取得は @solidjs/router のデータプリミティブ (`query`、async `createMemo`、route の `preload`) で行う。タイムラインの無限スクロールは、カーソルページを蓄積するストアを自作している ([ADR-0004](./adr/0004-data-fetching.md)、[ADR-0017](./adr/0017-solid-2-data-fetching.md))。
+- データ取得は @solidjs/router のデータプリミティブ (`query`、async `createMemo`、route の `preload`) で行う。タイムラインの無限スクロールは、カーソルページを蓄積するストアを自作している ([architecture/data-fetching.md](./architecture/data-fetching.md))。
 
 ## 現在地
 
@@ -39,7 +41,7 @@ Phase 2 (書き込み) の途中にいる。
   - 投稿の文字数上限と添付上限を取るために `/api/v1/instance` の query を足す。ヘッダのワードマーク "utaita" をインスタンス名にするかは、同じ query で名前が取れるこのときに判断する。
   - compose の入口は画面右下に置く想定で、その隅を空けてある ([design.md](./design.md))。
 - [ ] タイムライン上からファボ・ブースト・ブックマーク・絵文字リアクションができる。
-  - 着手前に決めること: 同じ status が 6 か所 (timeline の segment、cursor list、pinned の query、thread の query、通知の segment、retention の snapshot) に別オブジェクトで保持されていて、1 件だけ更新する経路が無い。canonical store にするか閲覧者フラグの overlay にするかを [ADR-0016](./adr/0016-reflecting-a-write-across-views.md) (draft) で決める。ADR-0016 は通知ページより前に書かれたので、通知の segment を数えていない。
+  - 着手前に決めること: 同じ status が 6 か所 (timeline の segment、cursor list、pinned の query、thread の query、通知の segment、retention の snapshot) に別オブジェクトで保持されていて、1 件だけ更新する経路が無い。canonical store にするか閲覧者フラグの overlay にするかを [#193](https://github.com/mahito1594/utaita/issues/193) で決める。
   - 同時に決めること: スレッド起点の統計行 (N boosts · N favourites · N reactions) とリアクション数の表示を残すか。数を出すと「バズっている投稿」が見えて疲れる、という使い手の観察がある。現在は、起点カードだけが統計行を持ち、その ActionBar はアイコンだけを出す。アイコン横の数字をリンクにしなかったのは、アイコンのアフォーダンスが「実行する」であって「誰がしたか見る」ではなく、アイコンが操作になると同居できないためである。
   - リアクションのチップはリンクを持たせていない。タップをリアクションの操作に充てるためである。
   - `ActionBar` (`src/entities/status`) からは session を読めない (`no-entity-sideways`)。書き込み可否は prop で通すか、session の事実 (トークンの有無) を `src/api/token-store.ts` の素の関数として下ろす。同じページの中では session は変わらない (login は `location.assign`、logout は reload) ので、entities からはリアクティブでない読み出しで足りる。
@@ -60,7 +62,7 @@ Phase 2 (書き込み) の途中にいる。
 ## Phase 3 — 本番デプロイ
 
 - [ ] `frontends/<name>/<ref>` 向けのビルド成果物レイアウトとリリース zip を自動で作る。
-- [ ] `preferred_frontend` による段階的ロールアウトのあと、`primary` を切り替える ([ADR-0005](./adr/0005-deployment.md))。
+- [ ] `preferred_frontend` による段階的ロールアウトのあと、`primary` を切り替える ([architecture/deployment.md](./architecture/deployment.md))。
 - [ ] CI でリリース成果物を作る。
 
 学びの目標は、Akkoma の運用と、インスタンスが複数の frontend をどう配信するかである。

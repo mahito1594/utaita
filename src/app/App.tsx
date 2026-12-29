@@ -64,17 +64,18 @@ const bellLink = css({
   "&[aria-current=page]": { color: "accent.default" },
 });
 
-// Logging out is a data boundary (ADR-0015): an ungated page stays mounted with
-// what it fetched under the token, so re-read the document — without waiting
-// for the revoke, which logout() has already sent by the time it yields.
+// Logging out is a data boundary (docs/architecture/anonymous-access.md): an
+// ungated page stays mounted with what it fetched under the token, so re-read
+// the document — without waiting for the revoke, which logout() has already
+// sent by the time it yields.
 const signOut = () => {
   void logout();
   window.location.reload();
 };
 
 // The app's one error boundary. API failures never land here — they travel as
-// Result values down to the page that rendered them (ADR-0008); anything
-// caught here is a genuine bug.
+// Result values down to the page that rendered them
+// (docs/architecture/api-errors.md); anything caught here is a genuine bug.
 const Layout = (props: ParentProps) => {
   const location = useLocation();
   // The gate screen carries its own way in, so the header hides its "Log in"
@@ -171,7 +172,7 @@ const Layout = (props: ParentProps) => {
 // gate can never swallow the return leg (discussion decision 2026-07-12).
 // It wraps the timelines alone: a shared URL is readable without a session,
 // and the instance decides what an anonymous reader may see
-// (docs/adr/0015-sign-in-gates-only-personal-surfaces.md).
+// (docs/architecture/anonymous-access.md).
 const AuthGate = (props: ParentProps) => (
   <Show when={authenticated()} fallback={<LoginScreen />}>
     {props.children}
@@ -264,7 +265,8 @@ const Router = createRouter({
               ],
             },
             // The reader's own notifications: personal, so behind the gate
-            // (ADR-0015), and retained so Back lands on the same rows.
+            // (docs/architecture/anonymous-access.md), and retained so Back
+            // lands on the same rows.
             { path: NOTIFICATIONS_PATH, component: NotificationsPage },
           ],
         },
@@ -284,7 +286,8 @@ const Router = createRouter({
         },
         // The URL shape is statusPath's (src/entities/status/url.ts). Unlike
         // the timelines, this route fetches through the router's own data
-        // layer, so the preload is what starts the requests (ADR-0004).
+        // layer, so the preload is what starts the requests
+        // (docs/architecture/data-fetching.md).
         {
           path: "/statuses/:id",
           component: ThreadPage,

@@ -4,9 +4,10 @@ import { fetchAccount, fetchPinnedPosts } from "./profile-api";
 /**
  * The account a profile URL names, cached by the router's data layer.
  *
- * The failure is a value, not a rejection (ADR-0008) — which also means a
- * failed account is cached like any other answer, and retrying is
- * `revalidate(profileQuery.keyFor(acct))` rather than calling again.
+ * The failure is a value, not a rejection (docs/architecture/api-errors.md) —
+ * which also means a failed account is cached like any other answer, and
+ * retrying is `revalidate(profileQuery.keyFor(acct))` rather than calling
+ * again.
  *
  * The posts under the header are not part of this: they are paged from a
  * mounted store (cursor-list-store.ts), which a cache entry the router may

@@ -27,7 +27,7 @@ const LandingContext = createContext<LandingRegistry>({
 
 /**
  * Called by a page during setup to name the element that takes focus when a
- * link opens it (docs/adr/0018-focus-on-navigation.md). The element is asked
+ * link opens it (docs/architecture/in-app-navigation.md). The element is asked
  * for when the navigation has settled, so it may depend on what loaded.
  *
  * Navigating between two paths while the same call stays mounted is a move
@@ -60,9 +60,9 @@ const focusLanding = (element: HTMLElement): void => {
 
 /**
  * Moves focus when a push opens another page
- * (docs/adr/0018-focus-on-navigation.md), or when a push within one page leaves
- * focus outside `main`. `main` is also where focus goes when the page names no
- * landing or has not drawn it.
+ * (docs/architecture/in-app-navigation.md), or when a push within one page
+ * leaves focus outside `main`. `main` is also where focus goes when the page
+ * names no landing or has not drawn it.
  *
  * A push is recognised as retention recognises it
  * (src/entities/retention/retention.tsx): the router announces it with a

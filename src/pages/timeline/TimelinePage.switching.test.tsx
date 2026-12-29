@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Switching behavior across the four timelines (Unit 1's per-timeline
-// fetchers exercised at the page level, per ADR-0009): which endpoint/query
+// fetchers exercised at the page level): which endpoint/query
 // each tab hits, that a tab click remounts to a fresh store rather than
 // reusing the previous timeline's content, that the active tab is marked
 // via `aria-current`, and that the tab keeps keyboard focus across the

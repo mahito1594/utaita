@@ -2,7 +2,7 @@ import type { ApiError } from "../../api/client";
 
 // The one place an ApiError becomes a sentence. `subject` is a noun phrase
 // ("this account", "older posts"); `signedIn` is passed in so this stays pure.
-// 401/403/404 follow ADR-0015 (docs/adr/0015-sign-in-gates-only-personal-surfaces.md);
+// 401/403/404 follow docs/architecture/anonymous-access.md;
 // a new meaning for a status is a new branch here. SignInButton does not use
 // this: what fails there is the sign-in itself.
 export const failureMessage = (

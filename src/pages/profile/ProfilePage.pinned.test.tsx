@@ -27,7 +27,7 @@ import {
 } from "./profile-tabs";
 
 // Hand-written, anonymized fixtures typed against the generated schema
-// (ADR-0002 amendment).
+// (docs/architecture/testing.md).
 const ALICE_ACCT = "alice@fixture.example";
 
 const alice: Account = {
@@ -78,7 +78,7 @@ const rowsInOrder = (container: HTMLElement) =>
     };
   });
 
-// MSW is the only mock seam (ADR-0009).
+// MSW is the only mock seam.
 const server = setupServer();
 
 /** The statuses requests the page made, pinned strip and list alike. */

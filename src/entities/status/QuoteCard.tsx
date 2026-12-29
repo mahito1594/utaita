@@ -23,15 +23,22 @@ const permalinkStyle = css({
 });
 
 /**
- * Quote mini-card (ADR-0007), depth 1 by design: it renders no quote card of
+ * Quote mini-card, depth 1 by design: it renders no quote card of
  * its own and keeps the server's "RE:" quote-inline link, so deeper chains
- * degrade to links. A separate component rather than a StatusCard variant —
- * no action bar, no reactions, no boost line; sharing happens through the
- * leaves (StatusContent, EmojiText, MediaGrid).
+ * degrade to links. The cut is what keeps a quote of a quote from recursing,
+ * at the cost of one nested render. A post whose `quote` is null (a remote
+ * post the instance has not fetched, a muted author) gets no card at all, and
+ * its body keeps the "RE:" link as the fallback (StatusCard.tsx). Nothing here
+ * may assume a shape for that case beyond `quote: null`: only a local
+ * self-quote was observed.
+ *
+ * A separate component rather than a StatusCard variant — no action bar, no
+ * reactions, no boost line; sharing happens through the leaves
+ * (StatusContent, EmojiText, MediaGrid).
  *
  * It leads to the quoted post's own conversation, not to the conversation of
- * the post quoting it — which is also
- * what keeps it from being swallowed by the surrounding card's tap.
+ * the post quoting it — which is also what keeps it from being swallowed by
+ * the surrounding card's tap.
  */
 export const QuoteCard = (props: { status: Status }) => {
   const spoiler = () => props.status.spoiler_text ?? "";

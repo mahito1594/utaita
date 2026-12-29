@@ -14,10 +14,11 @@ const errorBox = css({
   fontSize: "sm",
 });
 
-// Errors are ordinary render branches, not exceptions (ADR-0008). Both the
-// wording and whether recovery is offered at all belong to the call site: an
-// account that is not here says something different from a list that did not
-// arrive, and only one of the two can be worth a second request.
+// Errors are ordinary render branches, not exceptions
+// (docs/architecture/api-errors.md). Both the wording and whether recovery is
+// offered at all belong to the call site: an account that is not here says
+// something different from a list that did not arrive, and only one of the two
+// can be worth a second request.
 export const ErrorCard = (props: {
   message: string;
   onRetry: (() => void) | undefined;

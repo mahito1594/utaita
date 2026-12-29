@@ -3,7 +3,8 @@ import { css } from "../../styled-system/css";
 // Rows a refreshable list (ListPanel.tsx) draws besides its content rows.
 
 // Replaces the sentinel once nothing older exists, so it has to be just as
-// anchor-inert as the row it replaces (Sentinel.tsx, ADR-0004 amendment).
+// anchor-inert as the row it replaces (Sentinel.tsx,
+// docs/architecture/data-fetching.md).
 export const caughtUpRow = css({
   color: "text.muted",
   fontSize: "sm",
@@ -23,9 +24,9 @@ export const refreshNotice = css({
   p: "2",
   m: "3",
   fontSize: "sm",
-  // Never a scroll-anchor candidate (ADR-0004 amendment): this row appears
-  // above existing rows and vanishes on success — anchoring to it would slide
-  // the viewport.
+  // Never a scroll-anchor candidate (docs/architecture/data-fetching.md): this
+  // row appears above existing rows and vanishes on success — anchoring to it
+  // would slide the viewport.
   overflowAnchor: "none",
 });
 

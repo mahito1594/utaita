@@ -9,9 +9,9 @@ const sentinelRow = css({
   justifyContent: "center",
   px: "3",
   py: "3",
-  // Never a scroll-anchor candidate (ADR-0004 amendment): a tail-append
-  // would otherwise slide the viewport down by the inserted page's height
-  // instead of holding still on the existing rows.
+  // Never a scroll-anchor candidate (docs/architecture/data-fetching.md): a
+  // tail-append would otherwise slide the viewport down by the inserted page's
+  // height instead of holding still on the existing rows.
   overflowAnchor: "none",
 });
 

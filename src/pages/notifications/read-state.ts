@@ -2,11 +2,11 @@
 // them read on the server. All pure: no DOM, no API.
 //
 // A row is unread when the server reported it unseen as it was loaded (the
-// `seen` flag parsed then, which never changes on the loaded object) and it
-// is newer than what a Refresh has cleared. The read state is never written
-// into the notification objects: new references would make the flat `<For>`
-// rebuild every row, losing the browser's scroll anchors (ADR-0004
-// amendment).
+// `seen` flag parsed then, which never changes on the loaded object) and it is
+// newer than what a Refresh has cleared. The read state is never written into
+// the notification objects: new references would make the flat `<For>` rebuild
+// every row, losing the browser's scroll anchors
+// (docs/architecture/data-fetching.md).
 //
 // The flags hold only while the page's own mark-read has not overwritten
 // them. Akkoma marks read with `max_id`, which covers every notification up

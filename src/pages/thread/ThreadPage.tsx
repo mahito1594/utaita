@@ -47,9 +47,10 @@ const errorBox = css({
   fontSize: "sm",
 });
 
-// Errors are ordinary render branches, not exceptions (ADR-0008). The
-// non-reactive switch is sound only because the page's <Show keyed> recreates
-// this component whenever the error value changes.
+// Errors are ordinary render branches, not exceptions
+// (docs/architecture/api-errors.md). The non-reactive switch is sound only
+// because the page's <Show keyed> recreates this component whenever the error
+// value changes.
 const ThreadError = (props: { error: ApiError; onRetry: () => void }) => {
   switch (props.error.kind) {
     case "http":
@@ -314,8 +315,9 @@ export const ThreadPage = () => {
   }));
 
   // A refetch that settles err must not blank the conversation out from under
-  // the reader (the timeline holds the same line, ADR-0004 amendment) — the
-  // last ok Thread is kept, keyed by `:id` so it never outlives its URL.
+  // the reader (the timeline holds the same line,
+  // docs/architecture/data-fetching.md) — the last ok Thread is kept, keyed by
+  // `:id` so it never outlives its URL.
   const loaded = createMemo<{ id: string; thread: Thread } | undefined>(
     (held) => {
       const id = params.id;
@@ -546,7 +548,7 @@ export const ThreadPage = () => {
       >
         {/* History back, not a link to the timeline: scroll restoration only
             applies to traversals, so a link would drop the reading position
-            the excursion was supposed to keep (ADR-0004 amendment). A page
+            the excursion was supposed to keep. A page
             opened straight from a link has no such entry behind it. */}
         <Show
           when={canGoBack()}

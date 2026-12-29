@@ -2,7 +2,7 @@
 // Who an account follows and who follows it, as a reader walks them: the rows,
 // the paging cursor, the two empty states, the failure path, and what survives
 // a trip to one of the profiles the list links to. Page-level with MSW as the
-// only seam (ADR-0009).
+// only seam.
 import { memoryHistory, query } from "@solidjs/router";
 import { cleanup } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
@@ -57,7 +57,7 @@ const currentSentinel = (): FakeIntersectionObserver => {
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
-// repo (ADR-0002 amendment).
+// repo (docs/architecture/testing.md).
 const ALICE_ACCT = "alice@fixture.example";
 const ALICE_ID = "900000000000000001";
 
@@ -124,7 +124,7 @@ const listHandler = (kind: "following" | "followers", pages: Account[][]) =>
     return HttpResponse.json(page ?? []);
   });
 
-// MSW is the only mock seam (ADR-0009): tests exercise the real client,
+// MSW is the only mock seam: tests exercise the real client,
 // toResult, and page rendering; only HTTP is simulated.
 const server = setupServer();
 

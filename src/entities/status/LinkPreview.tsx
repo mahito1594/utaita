@@ -75,14 +75,14 @@ const CardBody = (props: { card: Card }) => (
 );
 
 /**
- * Lightweight link preview: fixed-ratio thumbnail + title + provider, the
- * whole card opening the link externally (an explicit link affordance,
- * consistent with ADR-0011). No embed html, no player. The card payload
- * carries no blurhash or dimensions (measured 2026-07-13), hence the fixed
- * thumbnail box. `card.url` is API-provided and bypasses DOMPurify (it never
- * touches `renderContent`); `safeExternalHref` is the scheme check standing
- * in for it — an unsafe scheme renders the same visual card without the
- * anchor, never as a clickable link.
+ * Lightweight link preview: fixed-ratio thumbnail + title + provider, the whole
+ * card opening the link externally (an explicit link affordance, consistent
+ * with docs/architecture/in-app-navigation.md). No embed html, no player. The
+ * card payload carries no blurhash or dimensions (measured 2026-07-13), hence
+ * the fixed thumbnail box. `card.url` is API-provided and bypasses DOMPurify
+ * (it never touches `renderContent`); `safeExternalHref` is the scheme check
+ * standing in for it — an unsafe scheme renders the same visual card without
+ * the anchor, never as a clickable link.
  */
 export const LinkPreview = (props: { card: Card }) => (
   <Show
