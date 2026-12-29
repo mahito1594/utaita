@@ -38,16 +38,17 @@ paying for itself, delete it.
   abstraction. (Panda recipes follow the same rule — see
   [design/](./design/README.md).)
 - Exception — duplicated knowledge is centralized from day one: API shapes
-  (generated types from `openapi.json`), design tokens, auth header
+  (the types in `src/api/schema.d.ts`), design tokens, auth header
   injection. Divergence there is a bug, not tolerable duplication.
+- Testing: see [ADR-0009](./adr/0009-testing-strategy.md).
 
 ## Language convention
 
 Living documents where discussion happens (PLAN, stories) are bilingual: the
 Japanese `.ja.md` file is the source of truth, and the English `.md` is synced
-from it at phase boundaries (wrap-up checklist). Stable records (ADRs, this
-file, READMEs) are English-only; discussion happens in chat, only the outcome
-is recorded.
+from it only at phase boundaries (wrap-up checklist). Stable records (ADRs,
+this file, `CLAUDE.md`, READMEs) are English-only; discussion happens in chat,
+only the outcome is recorded.
 
 ## Where things get written down
 
@@ -62,4 +63,4 @@ is recorded.
 
 Gray-zone rule: an ADR records why a decision was made; `CLAUDE.md` records
 the standing rules that follow from it (the same topic may land in both).
-Anything session-scoped stays out of the repo, in untracked local notes.
+Anything session-scoped stays out of the repo.
