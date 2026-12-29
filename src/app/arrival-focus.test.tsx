@@ -145,6 +145,29 @@ test("a link to a timeline lands on its tab", async () => {
   );
 });
 
+test("the app name on another timeline lands on the Home tab", async () => {
+  await signIn(server);
+  const opened = open("/local");
+  await opened.view.findByRole("navigation");
+  await follow(opened, "utaita");
+  await waitFor(() =>
+    expect(opened.view.getByRole("link", { name: "Home" })).toHaveFocus(),
+  );
+});
+
+test("a link that goes with the tab it stood in lands on the account's name", async () => {
+  const opened = open("/accounts/alice/with_replies");
+  server.use(
+    http.get("*/api/v1/accounts/:id/statuses", () => HttpResponse.json([post])),
+  );
+  const link = await follow(opened, "Alice Example");
+  await arriveAt("/accounts/alice");
+  await waitFor(() =>
+    expect(heading(opened.view, "Alice Example")).toHaveFocus(),
+  );
+  expect(link).not.toBeInTheDocument();
+});
+
 test("a card's permalink lands on the opened post", async () => {
   await signIn(server);
   const opened = open("/");
@@ -200,7 +223,6 @@ test("a page without a heading lands on the main region, focusable only meanwhil
 
 test.each([
   ["a timeline tab", "/", "Local", "/local", true],
-  ["the app name on another timeline", "/local", "utaita", "/", true],
   ["a profile tab", "/accounts/alice", "Media", "/accounts/alice/media", false],
   [
     "a follow count",

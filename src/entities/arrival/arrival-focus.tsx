@@ -31,7 +31,7 @@ const LandingContext = createContext<LandingRegistry>({
  * for when the navigation has settled, so it may depend on what loaded.
  *
  * Navigating between two paths while the same call stays mounted is a move
- * within the page and leaves focus alone. A page whose component survives a
+ * within the page, which keeps focus on a control that is still there. A page whose component survives a
  * change of subject passes `key` to say that the subject changed.
  */
 export const useArrivalLanding = (
@@ -60,15 +60,16 @@ const focusLanding = (element: HTMLElement): void => {
 
 /**
  * Moves focus when a push opens another page
- * (docs/adr/0018-focus-on-navigation.md). `fallback` is where it goes when
- * that page names no landing or has not drawn it.
+ * (docs/adr/0018-focus-on-navigation.md), or when a push within one page leaves
+ * focus outside `main`. `main` is also where focus goes when the page names no
+ * landing or has not drawn it.
  *
  * A push is recognised as retention recognises it
  * (src/entities/retention/retention.tsx): the router announces it with a
  * string target. Whatever is not announced that way leaves focus alone.
  */
 export const ArrivalFocus = (
-  props: ParentProps<{ fallback: () => HTMLElement | undefined }>,
+  props: ParentProps<{ main: () => HTMLElement | undefined }>,
 ) => {
   const location = useLocation();
   const isRouting = useIsRouting();
@@ -104,14 +105,19 @@ export const ArrivalFocus = (
       // Something else settled: a memory history does not announce the
       // traversal that overtook this push.
       if (to !== path) return;
+      const main = props.main();
+      // A tab or a count is still there after a move within the page. A link
+      // that went with the section it stood in has left focus on `<body>`, and
+      // one in the header is outside the page: both land like an arrival.
       if (
         landing !== undefined &&
         landing === from &&
-        landing.key() === fromKey
+        landing.key() === fromKey &&
+        main?.contains(document.activeElement)
       ) {
         return;
       }
-      const element = landing?.element() ?? props.fallback();
+      const element = landing?.element() ?? main;
       if (element !== undefined) focusLanding(element);
     },
   );

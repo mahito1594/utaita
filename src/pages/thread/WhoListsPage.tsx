@@ -346,7 +346,10 @@ export const WhoListsPage = (props: ParentProps) => {
   // Answered by the frame the leaf below marks (WhoList, ReactionsList).
   const canGoBack = useCanGoBack();
   let headingEl: HTMLHeadingElement | undefined;
-  useArrivalLanding(() => headingEl);
+  useArrivalLanding(
+    () => headingEl,
+    () => params.id,
+  );
 
   // A cache hit on the conversation the reader came from, and the request the
   // preload started on a direct arrival (who-lists-query.ts).
