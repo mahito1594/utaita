@@ -118,8 +118,7 @@ export const StatusCard = (props: {
   const spoiler = () => subject().spoiler_text ?? "";
   const [cwExpanded, setCwExpanded] = createSignal(false);
   const bodyId = createUniqueId();
-  // "_" is Akkoma's placeholder for replies whose parent is unfetched (PLAN
-  // pitfalls) — it still marks the status as a reply.
+  // "_" is Akkoma's placeholder for replies whose parent is unfetched (docs/akkoma-quirks.md) — it still marks the status as a reply.
   const replyTo = () =>
     subject().in_reply_to_id != null
       ? (subject().pleroma?.in_reply_to_account_acct ?? null)

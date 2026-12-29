@@ -24,8 +24,8 @@ The dev server proxies `/api`, `/oauth`, `/nodeinfo`, `/static-fe`, and
 `/favicon.png` to `DEV_INSTANCE_URL`, so the app talks to a real instance
 while staying same-origin. Sign in through the app itself. Requests carry no
 token while you are signed out, so stay signed out to exercise the
-unauthenticated paths (401 or 403 — it differs per endpoint; see the Akkoma
-pitfalls in [docs/PLAN.md](./docs/PLAN.md)).
+unauthenticated paths (401 or 403 — it differs per endpoint; see
+[docs/akkoma-quirks.md](./docs/akkoma-quirks.md)).
 
 ## Scripts
 
@@ -49,8 +49,8 @@ TypeScript 7), so a spec change triggers the migration tracked in
 
 ## Documentation
 
-- Roadmap and phase status: [docs/PLAN.md](./docs/PLAN.md)
-- User stories, phase done conditions, and the Icebox: [docs/stories.md](./docs/stories.md)
+- Roadmap, unfinished stories and the Icebox (in Japanese): [docs/roadmap.md](./docs/roadmap.md)
+- Akkoma behavior the client works around: [docs/akkoma-quirks.md](./docs/akkoma-quirks.md)
 - Decisions with lasting consequences: [docs/adr/](./docs/adr/)
 - How we work: [docs/process.md](./docs/process.md)
 

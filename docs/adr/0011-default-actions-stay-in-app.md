@@ -73,7 +73,5 @@ is superseded here.
 
 ## References
 
-- The thread story in [stories.ja.md](../stories.ja.md) — explicitly
-  ingesting an unfetched parent, and never losing the reading context
 - `do_search` in Akkoma's `lib/pleroma/search/database_search.ex` (the full-text
   fallback that makes an automatic resolve unsafe)

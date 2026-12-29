@@ -7,7 +7,7 @@ paying for itself, delete it.
 
 ### Kickoff
 
-- [ ] Curate the phase's stories in [stories.ja.md](./stories.ja.md); define
+- [ ] Curate the phase's stories in [roadmap.md](./roadmap.md); define
       the phase's done condition
 - [ ] Record any open design questions as ADR drafts
 
@@ -25,14 +25,14 @@ paying for itself, delete it.
 
 - [ ] Work through the manual checks still open, including unticked ones in
       merged PRs
-- [ ] Check the phase's done condition against stories.ja.md
+- [ ] Check the phase's done condition in roadmap.md, and delete the
+      stories that are done
 - [ ] Retrospective: what worked, what to change in this file
 - [ ] Promote decisions worth keeping into ADRs
-- [ ] Sync `.ja.md` sources to their English `.md` counterparts
 - [ ] Check that the root `CLAUDE.md` still matches reality (commands, docs
       pointers, agreements)
 - [ ] Write up learnings as a blog post (link indexed privately, not in-repo)
-- [ ] Update the current-status section of [PLAN.ja.md](./PLAN.ja.md)
+- [ ] Update the current-status section of [roadmap.md](./roadmap.md)
 
 ## Working agreements
 
@@ -48,11 +48,10 @@ paying for itself, delete it.
 
 ## Language convention
 
-Living documents where discussion happens (PLAN, stories) are bilingual: the
-Japanese `.ja.md` file is the source of truth, and the English `.md` is synced
-from it only at phase boundaries (wrap-up checklist). Stable records (ADRs,
-this file, `CLAUDE.md`, READMEs) are English-only; discussion happens in chat,
-only the outcome is recorded.
+[roadmap.md](./roadmap.md) is written in Japanese, because it is where
+planning happens and it has no English copy to keep in step. Everything else
+(ADRs, this file, `CLAUDE.md`, READMEs, the other files under `docs/`) is in
+English; discussion happens in chat, and only the outcome is recorded.
 
 ## Where things get written down
 
@@ -60,7 +59,8 @@ only the outcome is recorded.
 | --- | --- | --- |
 | Decisions with lasting consequences | [adr/](./adr/) | Testing strategy: happy-dom + MSW (ADR-0009) |
 | Standing rules agents follow every session | root `CLAUDE.md` | "Mock only at the HTTP boundary"; semantic-tokens-only rule |
-| Stories, acceptance criteria, Icebox | [stories.ja.md](./stories.ja.md) | Phase done conditions |
+| Unfinished stories, acceptance criteria, Icebox | [roadmap.md](./roadmap.md) | Phase done conditions |
+| Akkoma behavior that differs from its spec | [akkoma-quirks.md](./akkoma-quirks.md) | `limit` is clamped to 40 |
 | Bugs and story-less debt | GitHub issues | A blank page on an unmatched route |
 | Visual principles and layout rules | [design.md](./design.md) | Light-only rationale |
 | Rationale for a specific change | Commit message | Why a workaround was chosen |

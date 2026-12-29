@@ -17,7 +17,7 @@ Two measurements on the reference instance shaped the answers. Akkoma's
 comes back under `descendants` (reproduced 2/2). And flake ids are insertion
 order too, so lexicographic order matches chronology only for statuses that
 arrived through a timeline — not for thread content backfilled later. Both
-are recorded under the Akkoma pitfalls in [PLAN.ja.md](../PLAN.ja.md).
+are recorded in [akkoma-quirks.md](../akkoma-quirks.md).
 
 ## Decision
 
@@ -110,7 +110,7 @@ The rest of the Decision stands.
 ## References
 
 - Design discussion and API measurements, 2026-08-09 (Akkoma pitfalls
-  recorded in [PLAN.ja.md](../PLAN.ja.md))
+  recorded in [akkoma-quirks.md](../akkoma-quirks.md))
 - [ADR-0004](./0004-data-fetching.md) — the data primitives applied here, and
   the retention this view made necessary
 - [ADR-0011](./0011-default-actions-stay-in-app.md) — unfetched parents

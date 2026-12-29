@@ -52,7 +52,7 @@ const acctLine = css({ ...truncated, color: "text.muted", fontSize: "xs" });
  * order.
  *
  * Bios, relationship badges and a follow button are not part of it; following
- * from a list is Phase 2 work (docs/PLAN.ja.md).
+ * from a list is Phase 2 work (docs/roadmap.md).
  *
  * src/pages/thread/AccountRow.tsx is a copy (pages do not import each other);
  * a change here belongs there too until a third use moves both below pages.

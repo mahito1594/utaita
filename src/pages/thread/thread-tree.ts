@@ -3,7 +3,7 @@ import type { ThreadContext } from "./thread-api";
 
 // Akkoma marks a reply whose parent this instance has never ingested with this
 // sentinel in place of an id; the parent's AP id survives in
-// `akkoma.in_reply_to_apid` (docs/PLAN.ja.md, Akkoma pitfalls).
+// `akkoma.in_reply_to_apid` (docs/akkoma-quirks.md).
 const UNFETCHED_PARENT = "_";
 
 /** What a row replies to, as far as the fetched conversation can tell. */
@@ -46,7 +46,7 @@ const timeOf = (status: Status): number => {
 
 // Siblings are ordered by `created_at`, never by id: a flake id records the
 // order this instance inserted a status, so a post ingested late carries a
-// large id however old it is (docs/PLAN.ja.md, Akkoma pitfalls). The id breaks
+// large id however old it is (docs/akkoma-quirks.md). The id breaks
 // ties only to keep the order total.
 const byTime = (a: Status, b: Status): number => {
   const elapsed = timeOf(a) - timeOf(b);
@@ -199,8 +199,7 @@ const contextQuoteIdOf = (status: Status): string | undefined => {
  * Whether a quote, in either direction, ties `status` to the connected
  * conversation. Akkoma gives a locally composed quote the quoted post's
  * context, so the quoted post and its whole thread arrive in the quoting
- * post's `/context` with no reply edge to connect them (docs/PLAN.ja.md,
- * Akkoma pitfalls).
+ * post's `/context` with no reply edge to connect them (docs/akkoma-quirks.md).
  */
 const linkedByQuote = (
   status: Status,
@@ -295,7 +294,7 @@ const detachedRowsOf = (
  *
  * The context's own ancestors / descendants split is ignored. Akkoma cuts the
  * conversation by local insertion order, so a parent ingested after its child
- * comes back under `descendants` (docs/PLAN.ja.md, Akkoma pitfalls); both
+ * comes back under `descendants` (docs/akkoma-quirks.md); both
  * arrays are merged with the subject and the shape is re-derived from
  * `in_reply_to_id` alone.
  *

@@ -9,9 +9,8 @@ hardcoded; any Akkoma instance should be able to install it.
 
 | Path | Contents |
 | --- | --- |
-| [PLAN.md](./PLAN.md) | Phase roadmap, current status, and learning goals per phase |
+| [roadmap.md](./roadmap.md) | Goal, current status, unfinished stories and the Icebox (in Japanese; bugs are tracked as GitHub issues) |
+| [akkoma-quirks.md](./akkoma-quirks.md) | Akkoma behavior the client works around, with how and when each was confirmed |
 | [process.md](./process.md) | Phase lifecycle and session workflow |
-| [stories.md](./stories.md) | User stories, phase done conditions, and the Icebox (bugs are tracked as GitHub issues) |
-| `*.ja.md` | Japanese sources for PLAN and stories (source of truth; English synced at phase boundaries) |
 | [adr/](./adr/) | Architecture Decision Records |
 | [design.md](./design.md) | Visual principles and layout rules |

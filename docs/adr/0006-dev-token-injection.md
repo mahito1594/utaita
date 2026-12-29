@@ -52,6 +52,5 @@ in Phase 1, delete the proxy injection outright.
 
 ## References
 
-- Phase 0 done condition: [stories.md](../stories.md)
 - Phase 1 token acquisition and storage: [ADR-0003](./0003-oauth.md)
 - Fetch wrapper scope: [ADR-0002](./0002-api-client.md)

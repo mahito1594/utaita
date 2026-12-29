@@ -29,7 +29,7 @@ regeneration script so the spec version is explicit and reviewable.
   version should be stated in the README.
 - No client library abstracts quirks for us: pagination, retries, and
   response differences from vanilla Mastodon are ours to handle (see
-  PLAN.md pitfalls).
+  [akkoma-quirks.md](../akkoma-quirks.md)).
 
 ## Amendment (2026-07-05)
 

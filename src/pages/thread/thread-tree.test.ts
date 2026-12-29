@@ -7,8 +7,7 @@ import { buildThread } from "./thread-tree";
 // type system vouches for their shape, and no real instance data enters the
 // repo (ADR-0002 amendment). Ids are 18 characters like real flake ids, but
 // unlike a timeline page they are deliberately *not* laid out in time order:
-// inside a thread the two orders come apart (docs/PLAN.ja.md, Akkoma
-// pitfalls), and fixtures that agreed on both would hide it.
+// inside a thread the two orders come apart (docs/akkoma-quirks.md), and fixtures that agreed on both would hide it.
 const status = (fields: {
   id: string;
   createdAt: string;

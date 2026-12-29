@@ -4,7 +4,7 @@ type Status = components["schemas"]["Status"];
 type Attachment = components["schemas"]["Attachment"];
 type Poll = components["schemas"]["Poll"];
 
-// The instance spec lags real responses (PLAN pitfalls, measured 2026-07-13):
+// The instance spec lags real responses (docs/akkoma-quirks.md, measured 2026-07-13):
 // reaction `url`, `Attachment.blurhash`/`meta`, and poll `own_votes` are
 // absent from the generated types but present on the wire. Per
 // parse-don't-validate they are recovered here, once, with `in` narrowing —

@@ -8,8 +8,7 @@
 Until this record, every route sat under one login gate: an unauthenticated
 visit to any URL rendered the login screen in place (App.tsx, `AuthGate`).
 The gate was never decided; it was the shape the OAuth session
-(ADR-0003) left behind, and the deep-link return leg (the sign-in story in
-[stories.ja.md](../stories.ja.md): the URL you opened before signing in
+(ADR-0003) left behind, and the deep-link return leg (the URL you opened before signing in
 survives it) was built on top of it so that a shared thread URL survived a
 sign-in.
 
@@ -23,7 +22,7 @@ The server does not require this. Akkoma (with the default
 statuses, their `/context`, accounts, account statuses, follow lists, and
 the who-lists with 200; a private or direct status answers 404, not 401
 (`Visibility.visible_for_user?/2` with a nil user). Measured against the
-reference instance on 2026-09-16 (see PLAN, Akkoma pitfalls). akkoma-fe
+reference instance on 2026-09-16 (see [akkoma-quirks.md](../akkoma-quirks.md)). akkoma-fe
 renders `/notice/:id` without a login guard; Mastodon serves public posts
 and profiles to anonymous visitors by default; Misskey has no setting to
 stop it. With `instance.public: false`, Akkoma answers anonymous `/context`
@@ -92,5 +91,5 @@ with a blanket 403 and the page falls into the existing sign-in branch.
 - [ADR-0003](./0003-oauth.md) — the session the gate grew out of
 - [ADR-0014](./0014-thread-view.md) — the preload note that first recorded
   anonymous fetching
-- [PLAN.ja.md](../PLAN.ja.md), Akkoma pitfalls — anonymous answers per
+- [akkoma-quirks.md](../akkoma-quirks.md) — anonymous answers per
   endpoint and visibility
