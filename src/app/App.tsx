@@ -143,7 +143,7 @@ const Layout = (props: ParentProps) => {
         </div>
       </header>
       <main ref={mainEl} class={css({ ...column, py: "4" })}>
-        <ArrivalFocus fallback={() => mainEl}>
+        <ArrivalFocus main={() => mainEl}>
           <Errored
             fallback={(err) => <p>Something went wrong: {String(err())}</p>}
           >

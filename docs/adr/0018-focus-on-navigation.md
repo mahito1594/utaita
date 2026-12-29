@@ -36,10 +36,16 @@ the navigation has settled, without scrolling.
 
 - a history traversal: the browser's Back and Forward, and the app's Back
   button when it is a history back;
-- a move within one page: timeline tabs, profile tabs and follow lists,
-  who-list tabs (a replace), the media overlay (a push on the same path);
+- a move within one page whose control is still there: timeline tabs, profile
+  tabs and follow lists, who-list tabs (a replace), the media overlay (a push
+  on the same path);
 - the first load of the document, the sign-in return included. The thread
   keeps focusing its post there.
+
+A push within one page does move focus to that page's landing when it leaves
+focus outside `<main>`: on `<body>`, because the link went with the section it
+stood in (an author's own link on another of their profile tabs), or on a link
+in the header ("utaita" from another timeline).
 
 Push, replace and traversal are told apart by the signal retention already
 uses, `useBeforeLeave` (ADR-0004, ADR-0017). A navigation it does not announce
