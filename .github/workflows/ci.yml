@@ -38,7 +38,8 @@ jobs:
       # styled-system output.
       - run: pnpm install --frozen-lockfile
 
-      # check is the umbrella: Biome, TypeScript, module boundaries, licenses.
+      # check is the umbrella: Biome, TypeScript, module boundaries, licenses,
+      # documentation references.
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build
