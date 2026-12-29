@@ -156,8 +156,10 @@ at both ends of the same excursion the 2026-08-09 amendment covered: a reader
 opens a profile from the timeline, a post from the profile, and walks back
 twice. With one slot, the profile's claim evicts the timeline's snapshot and
 the second step back refetches — a regression on the one path that already
-restored. The retention component is now a stack of `{path, snapshot}`
-frames (`src/entities/retention/retention.tsx`) and a page resumes only
+restored. The retention component is now a stack of
+`{path, canGoBack, snapshot}` frames
+(`src/entities/retention/retention.tsx`; `canGoBack` was added on
+2026-12-29, see the last bullet) and a page resumes only
 when the reader pops back onto its entry.
 
 - **The invariant was "never restore on a push"; one slot was only its
@@ -168,9 +170,9 @@ when the reader pops back onto its entry.
   fresh frame however often the path has been visited, and a pop truncates
   the stack down to the newest frame for the landing path. The tab switch
   the old bullet worried about is a push and still starts from the top.
-  Two traversals the stack does not model: a forward traversal finds no
-  frame (the pop that preceded it truncated the frame away while the
-  history entry stayed) and refetches, and a multi-entry pop from the
+  Two traversals the stack does not model: a forward traversal has no
+  frame of its own (the pop that preceded it truncated the frame away while
+  the history entry stayed) and refetches, and a multi-entry pop from the
   browser's history menu onto a path visited more than once resumes the
   newest of those visits — the same list, accumulated to a different
   depth. Tracking the history delta
@@ -217,6 +219,25 @@ when the reader pops back onto its entry.
   signal, as before. Scroll stays with `<Router scrollRestoration>`: the
   content comes back synchronously from the frame, so the router's offset
   restore has a rendered page to land on.
+- **Added 2026-12-29: a frame also records `canGoBack`**, whether the app has
+  an entry behind this one. The thread view and the who-lists read it to
+  choose between a history back and a link. They used to read the preload's
+  `intent`, which describes the navigation rather than the entry, so coming
+  back to the entry the app was opened on offered a back that left the app
+  ([#63](https://github.com/mahito1594/utaita/issues/63)).
+  - It is settled when the entry is made and kept when the reader returns to
+    it. A push is `true`. A first arrival, or an entry the stack does not know
+    (a pop after a reload, say), is `false` and gets the link: the link is a
+    safe way out where a history back may leave the app.
+  - A replace overwrites the frame it leaves, as it does the history entry,
+    and preserves its `canGoBack`.
+  - A forward traversal, recognised by a positive delta from the browser
+    history, starts a fresh frame with `canGoBack` `true` and refetches. It no
+    longer resumes an older frame that happens to share its path. A memory
+    history does not tell the direction, so there it is still read as a pop.
+  - Rejected: a marker in `history.state`. The router owns that object: it
+    drops custom keys on a replace and compares it to skip same-page
+    navigations. A memory history has none, so page tests could not cover it.
 
 ## Note (2026-11-21): partly superseded by ADR-0017
 

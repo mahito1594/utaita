@@ -77,6 +77,11 @@ amendments.**
   `dist/routers/history.js`). A memory history
   never confirms. "No push was announced for the landing path" still means a
   pop, and an unknown delta still falls on the safe side.
+  Added 2026-12-29, for the `canGoBack` of ADR-0004's frames: a replace is
+  told from a push by `options.replace` on the same event, and a positive
+  delta identifies a forward traversal. The sign-in return leg needs no record
+  of its own: `OAuthCallback` sits outside `Retention`, so the page it lands
+  on is the first frame of a new stack, with nothing of the app behind it.
 - Path params arrive decoded. Under 1.x the profile route decoded `:acct`
   itself, because the segment came over still percent-encoded; route code now
   uses the param as given, and the decode helper is gone.

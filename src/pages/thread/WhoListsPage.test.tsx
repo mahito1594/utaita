@@ -147,11 +147,11 @@ const RetainingRoutes = (props: ParentProps) => (
 const renderApp = (history = memoryHistory()) =>
   renderRoutes(
     [
-      { path: "/", component: () => <p>Home timeline</p> },
-      { path: "/accounts/:acct", component: () => <p>A profile</p> },
       {
         component: RetainingRoutes,
         children: [
+          { path: "/", component: () => <p>Home timeline</p> },
+          { path: "/accounts/:acct", component: () => <p>A profile</p> },
           { path: "/statuses/:id", component: () => <p>The conversation</p> },
           {
             path: "/statuses/:id",
@@ -666,6 +666,50 @@ test("Back stays a link to the post after a tab switch, when the list was opened
     "href",
     statusPath(SUBJECT_ID),
   );
+});
+
+test("Back stays a link to the post after going back to a list opened directly, tab switch included", async () => {
+  server.use(
+    ...subjectHandlers,
+    listHandler("favourited_by", [zoe]),
+    listHandler("reblogged_by", [bob]),
+  );
+  const history = memoryHistory(whoListPath(SUBJECT_ID, favourites));
+  const { findByRole, findByText, queryByRole } = renderApp(history);
+
+  await userEvent.click(await findByRole("link", { name: /^Boosts/ }));
+  await userEvent.click(await findByRole("link", { name: /Bob Example/ }));
+  expect(await findByText("A profile")).toBeInTheDocument();
+
+  history.back();
+
+  expect(await findByRole("link", { name: /Bob Example/ })).toBeInTheDocument();
+  expect(await findByRole("link", { name: "Back" })).toHaveAttribute(
+    "href",
+    statusPath(SUBJECT_ID),
+  );
+  expect(queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+});
+
+test("Back stays a history back after going back to a list opened from inside the app, tab switch included", async () => {
+  server.use(
+    ...subjectHandlers,
+    listHandler("favourited_by", [zoe]),
+    listHandler("reblogged_by", [bob]),
+  );
+  const history = memoryHistory();
+  const { findByRole, findByText } = renderApp(history);
+
+  await userEvent.click(await findByRole("link", { name: "Open favourites" }));
+  await userEvent.click(await findByRole("link", { name: /^Boosts/ }));
+  await userEvent.click(await findByRole("link", { name: /Bob Example/ }));
+  expect(await findByText("A profile")).toBeInTheDocument();
+
+  history.back();
+
+  expect(await findByRole("link", { name: /Bob Example/ })).toBeInTheDocument();
+  await userEvent.click(await findByRole("button", { name: "Back" }));
+  expect(await findByText("Home timeline")).toBeInTheDocument();
 });
 
 test("a direct arrival waits on the layout's boundary until the list lands", async () => {

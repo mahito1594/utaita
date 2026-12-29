@@ -18,7 +18,10 @@ import {
 import { css } from "../../../styled-system/css";
 import type { ApiError } from "../../api/client";
 import type { Result } from "../../api/result";
-import { useRetentionFrameMarker } from "../../entities/retention/retention";
+import {
+  useCanGoBack,
+  useRetentionFrameMarker,
+} from "../../entities/retention/retention";
 import { failureMessage } from "../../entities/session/failure-message";
 import { SignInButton } from "../../entities/session/SignInButton";
 import { authenticated, offersSignIn } from "../../entities/session/session";
@@ -29,7 +32,7 @@ import { statusPath } from "../../entities/status/url";
 import { ghostIconButton } from "../../ui/ghost-icon-button";
 import { outlineButton } from "../../ui/outline-button";
 import { resolveStatus } from "./thread-api";
-import { type Thread, type ThreadArrival, threadQuery } from "./thread-query";
+import { type Thread, threadQuery } from "./thread-query";
 import { buildThread, type ThreadRow } from "./thread-tree";
 import { UnfetchedParent } from "./UnfetchedParent";
 
@@ -278,10 +281,9 @@ const ThreadRowItem = (props: {
  * the reader opened, its replies below, depth-first (thread-tree.ts).
  *
  * Opening a post from inside a conversation changes `:id` without recreating
- * this page, so nothing about the arrival may be read once and kept: `data`
- * describes the entry the page opened on and no other (thread-query.ts).
+ * this page, so nothing about the arrival may be read once and kept.
  */
-export const ThreadPage = (props: { data: ThreadArrival }) => {
+export const ThreadPage = () => {
   const params = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isRouting = useIsRouting();
@@ -293,6 +295,7 @@ export const ThreadPage = (props: { data: ThreadArrival }) => {
   // per mount: opening a post from inside a conversation moves `:id` without
   // recreating the page.
   const markRetentionFrame = useRetentionFrameMarker();
+  const canGoBack = useCanGoBack();
   createRenderEffect(
     () => params.id,
     (id) => {
@@ -303,31 +306,11 @@ export const ThreadPage = (props: { data: ThreadArrival }) => {
   // One value per arrival, whether the route was matched afresh or only `:id`
   // moved. Reading the request is what consumes it, so this belongs in a
   // computation that runs exactly once per id — not in an effect that reruns
-  // as the thread below it is rebuilt. The first one is also remembered as
-  // the arrival the page opened on, from inside the memo rather than by a read
-  // at setup, which would be a read of `:id` outside any tracking scope.
-  let opening: { readonly id: string; readonly requested: boolean } | undefined;
-  const arrival = createMemo(() => {
-    const current = {
-      id: params.id,
-      requested: takeThreadRequest(params.id),
-    };
-    opening ??= current;
-    return current;
-  });
-
-  // `data` describes the entry the page opened on and no other. From there,
-  // opening another post pushes an entry above that one, and a traversal is
-  // standing above it unless it is back on the post the page opened with —
-  // where it stands on the described entry again, so `data`'s answer holds.
-  const canGoBack = () => {
-    const current = arrival();
-    if (current === opening) return props.data.canGoBack;
-    // `opening` is always set by now (the read of `arrival()` above sets it);
-    // the optional chain is only for the type, which cannot see that.
-    if (current.requested || current.id !== opening?.id) return true;
-    return props.data.canGoBack;
-  };
+  // as the thread below it is rebuilt.
+  const arrival = createMemo(() => ({
+    id: params.id,
+    requested: takeThreadRequest(params.id),
+  }));
 
   // A refetch that settles err must not blank the conversation out from under
   // the reader (the timeline holds the same line, ADR-0004 amendment) — the

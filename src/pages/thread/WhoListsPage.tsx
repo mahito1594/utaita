@@ -9,7 +9,10 @@ import {
   Show,
 } from "solid-js";
 import { css } from "../../../styled-system/css";
-import { useRetentionFrameMarker } from "../../entities/retention/retention";
+import {
+  useCanGoBack,
+  useRetentionFrameMarker,
+} from "../../entities/retention/retention";
 import { failureMessage } from "../../entities/session/failure-message";
 import { SignInButton } from "../../entities/session/SignInButton";
 import { authenticated, offersSignIn } from "../../entities/session/session";
@@ -30,11 +33,7 @@ import {
   whoListPath,
   whoLists,
 } from "./who-lists";
-import {
-  accountListQuery,
-  reactionsQuery,
-  type WhoListsArrival,
-} from "./who-lists-query";
+import { accountListQuery, reactionsQuery } from "./who-lists-query";
 
 const headerRow = css({
   display: "flex",
@@ -340,9 +339,11 @@ export const ReactionsList = () => {
  * its leaves (App.tsx), so switching tabs replaces the rows and keeps the
  * header.
  */
-export const WhoListsPage = (props: ParentProps<{ data: WhoListsArrival }>) => {
+export const WhoListsPage = (props: ParentProps) => {
   const params = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Answered by the frame the leaf below marks (WhoList, ReactionsList).
+  const canGoBack = useCanGoBack();
 
   // A cache hit on the conversation the reader came from, and the request the
   // preload started on a direct arrival (who-lists-query.ts).
@@ -387,7 +388,7 @@ export const WhoListsPage = (props: ParentProps<{ data: WhoListsArrival }>) => {
             amendment). A page opened straight from a link has no such entry,
             and the post the list belongs to is where it leads instead. */}
         <Show
-          when={props.data.canGoBack}
+          when={canGoBack()}
           fallback={
             <a
               href={statusPath(params.id)}

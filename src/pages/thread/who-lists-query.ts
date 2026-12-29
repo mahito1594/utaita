@@ -24,28 +24,14 @@ export const reactionsQuery = query(fetchReactions, "who-reactions");
 export const accountListQuery = (list: AccountWhoList) =>
   list.kind === "favourites" ? favouritedByQuery : rebloggedByQuery;
 
-/** What the navigation that first landed on the route decides about the page. */
-export type WhoListsArrival = {
-  /** Whether a history back leads anywhere inside the app. */
-  readonly canGoBack: boolean;
-};
-
 /**
- * Warms the subject's thread cache — the heading and the tab counts read it —
- * and reads what only the router knows at this point about the navigation:
- * "initial" is a document's first render, the one arrival with nothing behind
- * it in this app's history, and so the one where a back control has to become
- * a link to the post instead.
+ * Warms the subject's thread cache: the heading and the tab counts read it.
  *
  * Deliberately not `preloadThread` (thread-query.ts): that also marks a
  * thread-open intent, which is the conversation's cue to scroll its subject
  * into view — and nobody is opening the conversation here.
  */
-export const preloadWhoLists: RoutePreloadFunc<WhoListsArrival> = ({
-  params,
-  intent,
-}) => {
+export const preloadWhoLists: RoutePreloadFunc = ({ params }) => {
   const { id } = params;
   if (id !== undefined) void threadQuery(id);
-  return { canGoBack: intent !== "initial" };
 };
