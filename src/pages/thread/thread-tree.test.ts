@@ -549,7 +549,7 @@ describe("buildThread", () => {
 
   test("only the quote-linked detached run is dropped", () => {
     // The quote lands on a descendant, not on the subject: what keeps a run
-    // out is a link to the conversation as drawn, not to the opened status.
+    // out is a link to the conversation, not to the opened status.
     const subject = status({
       id: "110000000000000001",
       createdAt: "2026-08-01T12:00:00.000Z",
@@ -685,6 +685,114 @@ describe("buildThread", () => {
     expect(layout(rows)).toEqual([
       ["110000000000000001", "ancestor"],
       ["110000000000000002", "subject"],
+    ]);
+  });
+
+  test("a post quoting a reply on another branch stays out too", () => {
+    // The off-branch reply is not drawn, but its context is the subject's, so
+    // a post quoting it arrives by the same inheritance as one quoting the
+    // subject. The answer must not depend on which branch was opened.
+    const root = status({
+      id: "110000000000000001",
+      createdAt: "2026-08-01T12:00:00.000Z",
+    });
+    const reply = status({
+      id: "110000000000000002",
+      createdAt: "2026-08-01T12:01:00.000Z",
+      inReplyToId: "110000000000000001",
+    });
+    const otherBranch = status({
+      id: "110000000000000003",
+      createdAt: "2026-08-01T12:02:00.000Z",
+      acct: "bob",
+      inReplyToId: "110000000000000001",
+    });
+    const belowOtherBranch = status({
+      id: "110000000000000004",
+      createdAt: "2026-08-01T12:03:00.000Z",
+      acct: "carol@fixture.example",
+      inReplyToId: "110000000000000003",
+    });
+    const quoting = status({
+      id: "119999999999999990",
+      createdAt: "2026-08-01T12:05:00.000Z",
+      acct: "dave@fixture.example",
+      quoteId: "110000000000000004",
+    });
+    const replyToQuoting = status({
+      id: "119999999999999991",
+      createdAt: "2026-08-01T12:06:00.000Z",
+      acct: "bob",
+      inReplyToId: "119999999999999990",
+    });
+    // A branch cut off by a federation hole, with no quote anywhere.
+    const orphan = status({
+      id: "119999999999999992",
+      createdAt: "2026-08-01T12:07:00.000Z",
+      acct: "carol@fixture.example",
+      inReplyToId: "119999999999999900",
+    });
+    const conversation = [
+      root,
+      reply,
+      otherBranch,
+      belowOtherBranch,
+      quoting,
+      replyToQuoting,
+      orphan,
+    ];
+
+    expect(
+      layout(buildThread(reply, context({ descendants: conversation }))),
+    ).toEqual([
+      ["110000000000000001", "ancestor"],
+      ["110000000000000002", "subject"],
+      ["119999999999999992", "detached"],
+    ]);
+    expect(
+      layout(buildThread(otherBranch, context({ descendants: conversation }))),
+    ).toEqual([
+      ["110000000000000001", "ancestor"],
+      ["110000000000000003", "subject"],
+      ["110000000000000004", "descendant"],
+      ["119999999999999992", "detached"],
+    ]);
+  });
+
+  test("a quote made by a reply on another branch is no link", () => {
+    // Off-branch statuses count as connected, but a reply still keeps its
+    // parent's context, so its quote explains nothing about the quoted run.
+    const root = status({
+      id: "110000000000000001",
+      createdAt: "2026-08-01T12:00:00.000Z",
+    });
+    const subject = status({
+      id: "110000000000000002",
+      createdAt: "2026-08-01T12:01:00.000Z",
+      inReplyToId: "110000000000000001",
+    });
+    const otherBranch = status({
+      id: "110000000000000003",
+      createdAt: "2026-08-01T12:02:00.000Z",
+      acct: "bob",
+      inReplyToId: "110000000000000001",
+      quoteId: "119999999999999990",
+    });
+    const quoted = status({
+      id: "119999999999999990",
+      createdAt: "2026-08-01T11:00:00.000Z",
+      acct: "carol@fixture.example",
+    });
+
+    const rows = buildThread(
+      subject,
+      context({ ancestors: [root], descendants: [otherBranch, quoted] }),
+    );
+
+    expect(layout(rows)).toEqual([
+      ["110000000000000001", "ancestor"],
+      ["110000000000000002", "subject"],
+      ["119999999999999990", "detached"],
     ]);
   });
 
