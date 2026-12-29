@@ -7,7 +7,7 @@
   ],
   "timezone": "Asia/Tokyo",
   "schedule": ["every weekend"],
-  "automergeStrategy": "rebase",
+  "automergeStrategy": "squash",
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
