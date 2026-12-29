@@ -32,7 +32,7 @@ real quote post on the reference instance (2026-07-13):
 Quote posts are **in** the Phase 1 status card scope, rendered at depth 1:
 
 - When `quote` is non-null, render it as a mini-card below the body block
-  (the slot the wireframe reserves) and strip `span.quote-inline` from the
+  and strip `span.quote-inline` from the
   body HTML so the URL is not shown twice.
 - Depth is cut at 1: the mini-card does not render its own quote card and
   does not strip `quote-inline`, so deeper quotes degrade gracefully to the
@@ -55,7 +55,6 @@ the depth-1 cut, and measurement showed the implementation cost is small
 
 ## References
 
-- Wireframe: [status-card-20260705.html](../design/status-card-20260705.html)
 - Measurement: a real quote post on the reference instance (2026-07-13)
 - ADR-0011 (unresolvable references get a secondary external link)
 - ADR-0013 (HTML pipeline that implements the stripping)

@@ -20,7 +20,7 @@ working generator ([#120](https://github.com/mahito1594/utaita/issues/120)).
 - Bugs and story-less debt (a refactor, a missing guard): GitHub issues.
   They do not need to stay in sync with the code's checkbox state, so they
   live outside the repository
-- Design tokens rationale and wireframes: [docs/design/](docs/design/)
+- Visual principles and layout rules: [docs/design.md](docs/design.md)
 
 ## Agreement gate
 
@@ -58,7 +58,7 @@ Only the ones with a gotcha; the rest are ordinary `package.json` scripts.
 
 - Components consume semantic tokens only (`bg.*`, `text.*`, …); raw palette
   references or hex literals in `src/` are a bug
-  ([docs/design/tokens.md](docs/design/tokens.md)).
+  ([docs/design.md](docs/design.md)).
 - Commit messages carry the "why" of a change.
 
 ## Testing agreements ([ADR-0009](docs/adr/0009-testing-strategy.md))

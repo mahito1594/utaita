@@ -17,7 +17,8 @@ paying for itself, delete it.
 - [ ] When the story touches new ground, before code: discuss the approach,
       poke the relevant API endpoints with curl and read the raw JSON before
       writing typed code, and decide whether the screen needs a rough
-      wireframe (export to `docs/design/`)
+      wireframe (a throwaway; what it decides goes to
+      [design.md](./design.md) or a code comment)
 - [ ] Implement, review, commit (commit messages carry the "why")
 
 ### Wrap-up
@@ -37,8 +38,9 @@ paying for itself, delete it.
 
 - Rule of three: write it concretely first; extract a shared abstraction only
   when the third occurrence appears. Duplication is cheaper than the wrong
-  abstraction. (Panda recipes follow the same rule — see
-  [design/](./design/README.md).)
+  abstraction. Panda recipes follow the same rule: a
+  pattern is promoted to a recipe only after it has appeared three times in
+  real screens.
 - Exception — duplicated knowledge is centralized from day one: API shapes
   (the types in `src/api/schema.d.ts`), design tokens, auth header
   injection. Divergence there is a bug, not tolerable duplication.
@@ -60,7 +62,7 @@ only the outcome is recorded.
 | Standing rules agents follow every session | root `CLAUDE.md` | "Mock only at the HTTP boundary"; semantic-tokens-only rule |
 | Stories, acceptance criteria, Icebox | [stories.ja.md](./stories.ja.md) | Phase done conditions |
 | Bugs and story-less debt | GitHub issues | A blank page on an unmatched route |
-| Design tokens and wireframes | [design/](./design/) | Light-only token rationale |
+| Visual principles and layout rules | [design.md](./design.md) | Light-only rationale |
 | Rationale for a specific change | Commit message | Why a workaround was chosen |
 
 Gray-zone rule: an ADR records why a decision was made; `CLAUDE.md` records

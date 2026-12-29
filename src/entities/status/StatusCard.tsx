@@ -112,8 +112,8 @@ export const StatusCard = (props: {
   lists?: boolean;
 }) => {
   // A boost (reblog) flattens into one card: the wrapper contributes only
-  // the boost line, every other zone reads the boosted status (wireframe
-  // decision — a nested inner card breaks the timeline's vertical rhythm).
+  // the boost line, every other zone reads the boosted status. A
+  // nested inner card would break the timeline's vertical rhythm.
   const subject = () => props.status.reblog ?? props.status;
   const spoiler = () => subject().spoiler_text ?? "";
   const [cwExpanded, setCwExpanded] = createSignal(false);
@@ -227,7 +227,7 @@ export const StatusCard = (props: {
   );
 
   return (
-    // Chrome-free by design (docs/design/timeline-density.md): a status is a
+    // Chrome-free by design (docs/design.md): a status is a
     // full-bleed row on a plane, so the separating rule and the background
     // belong to whatever frames it — the timeline's row wrapper and the
     // thread's list item need different ones, which is why this is not a
@@ -370,6 +370,8 @@ export const StatusCard = (props: {
           </Show>
         </div>
       </header>
+      {/* Above the CW bar: who the post answers is metadata, not spoilable
+          content, so it stays visible while the CW is collapsed. */}
       <Show when={subject().in_reply_to_id != null}>
         <div class={css({ ...metaLine })}>
           <Reply size={14} aria-hidden="true" />
@@ -419,7 +421,13 @@ export const StatusCard = (props: {
           </span>
         </button>
       </Show>
-      {/* hidden (not unmounted) while collapsed: reopening must not re-run
+      {/* Everything the author wrote is one block the CW hides together, in
+          prose order: text, poll, media, then the link preview, which is
+          derived metadata and so goes last. The quote follows the author's
+          own content — above the media it would split a quote-reply from the
+          images attached to it.
+
+          hidden (not unmounted) while collapsed: reopening must not re-run
           the pipeline or lose revealed-media state, and the toggle button
           itself never moves, so scroll position stays put. */}
       <div
@@ -459,7 +467,7 @@ export const StatusCard = (props: {
         </Show>
       </div>
       {/* Reactions are reader metadata, not spoilable content — they stay
-          visible while the CW is collapsed (wireframe zone order). */}
+          visible while the CW is collapsed. */}
       <ReactionChips reactions={parseEmojiReactions(subject())} />
       <Show when={stats().length > 0}>
         <div class={css({ ...metaLine, flexWrap: "wrap" })}>

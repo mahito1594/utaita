@@ -58,7 +58,7 @@ const plane = css({
 
 // The tab bar sits between the identity block and the list, ruled off from
 // the header above; each tab's own bottom edge is the active marker, so the
-// bar draws no rule of its own below (docs/design/profile-page-20260830.html).
+// bar draws no rule of its own below.
 const tabBar = css({
   display: "flex",
   borderTopWidth: "1px",
@@ -88,7 +88,7 @@ const postList = css({
   flexDirection: "column",
 });
 
-// Same row rhythm as the timeline (docs/design/timeline-density.md): a
+// Same row rhythm as the timeline (docs/design.md): a
 // full-bleed row with one hairline underneath, the 12px inset carried by the
 // card so a tap anywhere on it still opens the conversation (StatusCard.tsx).
 // Per-framing chrome is that component's contract, not duplication.
@@ -310,8 +310,7 @@ export const ProfilePosts = (props: { tab: ProfileTab }) => {
 
 /**
  * One account's profile: the identity block, the tab bar, and below them the
- * outlet for whichever tab's list the URL names (profile-tabs.ts). The
- * wireframe (docs/design/profile-page-20260830.html) is the layout.
+ * outlet for whichever tab's list the URL names (profile-tabs.ts).
  */
 export const ProfilePage = (props: ParentProps) => {
   // Untyped useParams is an index signature — bracket access then trips

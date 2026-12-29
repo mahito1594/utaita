@@ -14,4 +14,4 @@ hardcoded; any Akkoma instance should be able to install it.
 | [stories.md](./stories.md) | User stories, phase done conditions, and the Icebox (bugs are tracked as GitHub issues) |
 | `*.ja.md` | Japanese sources for PLAN and stories (source of truth; English synced at phase boundaries) |
 | [adr/](./adr/) | Architecture Decision Records |
-| [design/](./design/) | Design token decisions and wireframes |
+| [design.md](./design.md) | Visual principles and layout rules |

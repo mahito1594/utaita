@@ -399,7 +399,7 @@ test("registration failure surfaces on the gate with retry", async () => {
   const alert = await findByRole("alert");
   expect(alert).toHaveTextContent(/login failed \(422/i);
   expect(alert).toHaveFocus();
-  // The button doubles as the retry affordance (wireframe decision).
+  // The button doubles as the retry affordance.
   expect(await findByRole("button", { name: "Log in" })).toBeEnabled();
 });
 

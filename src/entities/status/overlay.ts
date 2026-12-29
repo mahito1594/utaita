@@ -1,5 +1,6 @@
-// The media overlay is location.state-driven (plan decision): opening pushes
-// a history entry on the same path, so the platform back gesture closes it.
+// The media overlay is location.state-driven: opening pushes a history entry
+// on the same path, so the platform back gesture closes it. The state is not
+// in the URL because deep-linking an open overlay is a non-goal.
 // location.state round-trips through the History API as unknown — parse it
 // once here (parse-don't-validate); a mismatch or garbage simply means "no
 // overlay open".

@@ -83,7 +83,7 @@ const ThreadError = (props: { error: ApiError; onRetry: () => void }) => {
 // and "the column is capped" are the same condition by construction. Sharing
 // the construction is the point: a de-carded row needs a surface under it, and
 // anything else would flip the background on every timeline ⇄ thread round
-// trip (docs/design/timeline-density.md).
+// trip (docs/design.md).
 const planeShape = {
   bg: "bg.surface",
   mx: "-4",
@@ -158,7 +158,7 @@ const RefreshNotice = (props: { error: ApiError; onRetry: () => void }) => (
 //
 // The row reaches both edges of the plane and insets its body by 12px on each
 // side, with the spine spending part of the left gutter rather than pushing
-// the text inward (docs/design/timeline-density.md). The closing hairline and
+// the text inward (docs/design.md). The closing hairline and
 // the 12px block padding are the timeline row's (TimelinePage.tsx), so the two
 // views scroll at one rhythm.
 //
