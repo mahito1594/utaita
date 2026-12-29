@@ -18,7 +18,7 @@ import { signIn } from "../../test/sign-in";
 import { ReactionsList, WhoList, WhoListsPage } from "./WhoListsPage";
 import { boosts, favourites, reactions, whoListPath } from "./who-lists";
 import type { Account, ReactionGroup } from "./who-lists-api";
-import { preloadWhoLists } from "./who-lists-query";
+import { accountListQuery, preloadWhoLists } from "./who-lists-query";
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
@@ -245,6 +245,151 @@ test("an empty answer shows the tab's empty copy", async () => {
   );
 
   expect(await findByText(favourites.empty)).toBeInTheDocument();
+});
+
+// What Akkoma answers for an id it does not have: every list is `200 []`, and
+// only the post itself is a 404.
+const missingSubjectHandlers = [
+  http.get("*/api/v1/statuses/:id/context", () =>
+    HttpResponse.json({ ancestors: [], descendants: [] }),
+  ),
+  http.get("*/api/v1/statuses/:id", () =>
+    HttpResponse.json({ error: "Record not found" }, { status: 404 }),
+  ),
+];
+
+test.each([
+  { list: favourites, handler: () => listHandler("favourited_by", []) },
+  { list: boosts, handler: () => listHandler("reblogged_by", []) },
+  { list: reactions, handler: () => reactionsHandler([]) },
+])(
+  "a post that does not exist shows its own error on the $list.label tab, not the empty copy",
+  async ({ list, handler }) => {
+    server.use(...missingSubjectHandlers, handler());
+    const { findByRole, queryByText } = renderListDirectly(
+      whoListPath(SUBJECT_ID, list),
+    );
+
+    expect(await findByRole("alert")).toHaveTextContent(
+      "Couldn't find this post on this instance, or it needs a sign-in to see.",
+    );
+    expect(await findByRole("button", { name: "Log in" })).toBeInTheDocument();
+    expect(queryByText(list.empty)).not.toBeInTheDocument();
+  },
+);
+
+test("a post that does not exist offers no sign-in once signed in", async () => {
+  await signIn(server);
+  server.use(...missingSubjectHandlers, listHandler("favourited_by", []));
+  const { findByRole, queryByRole } = renderListDirectly(
+    whoListPath(SUBJECT_ID, favourites),
+  );
+
+  expect(await findByRole("alert")).toHaveTextContent(
+    "Couldn't find this post on this instance.",
+  );
+  expect(queryByRole("button", { name: "Log in" })).not.toBeInTheDocument();
+});
+
+test("Retry on the post's error fetches both the post and the list again", async () => {
+  server.use(...missingSubjectHandlers, listHandler("favourited_by", []));
+  const { findByRole, queryByRole } = renderListDirectly(
+    whoListPath(SUBJECT_ID, favourites),
+  );
+  const retry = await findByRole("button", { name: "Retry" });
+
+  server.use(...subjectHandlers, listHandler("favourited_by", [zoe]));
+  await userEvent.click(retry);
+
+  expect(await findByRole("link", { name: /Zoe/ })).toBeInTheDocument();
+  expect(
+    await findByRole("heading", { name: "Post by Alice Example" }),
+  ).toBeInTheDocument();
+  expect(queryByRole("alert")).not.toBeInTheDocument();
+  expect(listRequests).toHaveLength(2);
+});
+
+test("a list with rows is shown even when the post itself fails to load", async () => {
+  server.use(
+    http.get("*/api/v1/statuses/:id/context", () => HttpResponse.error()),
+    http.get("*/api/v1/statuses/:id", () => HttpResponse.error()),
+    listHandler("favourited_by", [zoe]),
+  );
+  const { findByRole, queryByRole } = renderListDirectly(
+    whoListPath(SUBJECT_ID, favourites),
+  );
+
+  expect(await findByRole("link", { name: /Zoe/ })).toBeInTheDocument();
+  expect(queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("an empty list keeps its empty copy when only the conversation around the post is refused", async () => {
+  // `instance.public: false`: the post is served, its `/context` is a 403.
+  server.use(
+    http.get("*/api/v1/statuses/:id/context", () =>
+      HttpResponse.json({ error: "Forbidden" }, { status: 403 }),
+    ),
+    http.get("*/api/v1/statuses/:id", () => HttpResponse.json(subject)),
+    listHandler("favourited_by", []),
+  );
+  const { findByText, queryByRole } = renderListDirectly(
+    whoListPath(SUBJECT_ID, favourites),
+  );
+
+  expect(await findByText(favourites.empty)).toBeInTheDocument();
+  expect(queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("the empty copy is never drawn on the way to a missing post's error", async () => {
+  let answerSubject!: () => void;
+  const subjectHeld = new Promise<void>((resolve) => {
+    answerSubject = resolve;
+  });
+  server.use(
+    http.get("*/api/v1/statuses/:id/context", () =>
+      HttpResponse.json({ ancestors: [], descendants: [] }),
+    ),
+    http.get("*/api/v1/statuses/:id", async () => {
+      await subjectHeld;
+      return HttpResponse.json({ error: "Record not found" }, { status: 404 });
+    }),
+    listHandler("favourited_by", []),
+  );
+  const { baseElement, findByRole, findByText, getByText } =
+    renderListDirectly("/");
+  expect(await findByText("Home timeline")).toBeInTheDocument();
+
+  // Every text the page draws from here on, so that a copy shown for a moment
+  // and replaced is caught too.
+  const drawn: (string | null)[] = [];
+  const record = (mutations: MutationRecord[]) => {
+    for (const { addedNodes } of mutations) {
+      for (const node of addedNodes) drawn.push(node.textContent);
+    }
+  };
+  const observer = new MutationObserver(record);
+  observer.observe(baseElement, { childList: true, subtree: true });
+
+  await userEvent.click(getByText("Open favourites"));
+  // The post is answered only once the list's answer is in the cache: the
+  // request alone would not say that the page has had an empty list to draw.
+  const listKey = accountListQuery(favourites).keyFor(SUBJECT_ID);
+  await waitFor(() =>
+    expect(query.get(listKey)).toEqual({ ok: true, value: [] }),
+  );
+  answerSubject();
+
+  const alert = await findByRole("alert");
+  record(observer.takeRecords());
+  observer.disconnect();
+
+  expect(alert).toHaveTextContent("Couldn't find this post on this instance");
+  // The observer did see the page arrive.
+  expect(drawn.join("\n")).toContain("Couldn't find this post");
+  expect(drawn.join("\n")).not.toContain(favourites.empty);
+  // Nor did the layout's boundary fall back: the navigation was held, which
+  // scroll restoration rests on (ADR-0017).
+  expect(drawn.join("\n")).not.toContain("Routing…");
 });
 
 test("a 404 shows an error row, and its Retry fetches the list again", async () => {

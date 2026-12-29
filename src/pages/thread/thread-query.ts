@@ -1,6 +1,6 @@
 import { query, type RoutePreloadFunc } from "@solidjs/router";
 import type { ApiError } from "../../api/client";
-import { ok, type Result } from "../../api/result";
+import { err, ok, type Result } from "../../api/result";
 import { requestThread } from "../../entities/status/open-thread";
 import type { Status } from "../../entities/status/types";
 import { fetchContext, fetchStatus, type ThreadContext } from "./thread-api";
@@ -8,6 +8,15 @@ import { fetchContext, fetchStatus, type ThreadContext } from "./thread-api";
 export type Thread = {
   readonly subject: Status;
   readonly context: ThreadContext;
+};
+
+/**
+ * Which of the two requests failed. Only the subject's failure is a verdict on
+ * the post itself: an instance with `instance.public: false` answers an
+ * anonymous `/context` with 403 while still serving the post.
+ */
+export type ThreadFailure = ApiError & {
+  readonly request: "subject" | "context";
 };
 
 /**
@@ -25,13 +34,13 @@ export type Thread = {
  * `revalidate(threadQuery.keyFor(id))` rather than calling again.
  */
 export const threadQuery = query(
-  async (id: string): Promise<Result<Thread, ApiError>> => {
+  async (id: string): Promise<Result<Thread, ThreadFailure>> => {
     const [subject, context] = await Promise.all([
       fetchStatus(id),
       fetchContext(id),
     ]);
-    if (!subject.ok) return subject;
-    if (!context.ok) return context;
+    if (!subject.ok) return err({ ...subject.error, request: "subject" });
+    if (!context.ok) return err({ ...context.error, request: "context" });
     return ok({ subject: subject.value, context: context.value });
   },
   "thread",

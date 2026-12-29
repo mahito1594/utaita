@@ -11,7 +11,8 @@ export type Account = components["schemas"]["Account"];
 // with `Repo.all` and attaches no Link header
 // (lib/pleroma/web/mastodon_api/controllers/status_controller.ex,
 // `favourited_by` / `reblogged_by`), so nothing here pages. A post the caller
-// may not see is a 404 rather than an empty list.
+// may not see is a 404 rather than an empty list; a post that does not exist
+// is `200 []`, on these two and on the reactions endpoint below.
 //
 // Two functions rather than one on a computed path: openapi-fetch keys its
 // types off the path string literal.

@@ -96,6 +96,55 @@ const accountList = css({
 });
 
 /**
+ * What a tab shows for an answer with no rows. Akkoma answers `200 []` for a
+ * post that does not exist, exactly as for one nobody reacted to
+ * (who-lists-api.ts), so only the post's own request can tell the two apart,
+ * and its failure takes the place of the empty copy. A list that has rows, or
+ * an error of its own, needs no second opinion and never gets here.
+ */
+const EmptyList = (props: { list: ListDefinition; onRetry: () => void }) => {
+  const params = useParams<{ id: string }>();
+  // The entry the page already reads for its heading, so no request of its
+  // own. No boundary either: waiting here belongs to the layout's, like the
+  // list itself (see WhoListsPage), and keeps the empty copy from showing
+  // before the post is known to exist.
+  const thread = createMemo(() => threadQuery(params.id));
+  const missing = () => {
+    const settled = thread();
+    return !settled.ok && settled.error.request === "subject"
+      ? settled.error
+      : undefined;
+  };
+  // Both, since the list's `[]` was an answer about a missing post too.
+  const retry = () => {
+    void revalidate(threadQuery.keyFor(params.id));
+    props.onRetry();
+  };
+
+  return (
+    <Show
+      when={missing()}
+      fallback={
+        <p role="status" class={noticeRow}>
+          {props.list.empty}
+        </p>
+      }
+    >
+      {(failure) => (
+        <ErrorCard
+          message={failureMessage(failure(), "this post", authenticated())}
+          onRetry={retry}
+        >
+          <Show when={offersSignIn(failure())}>
+            <SignInButton />
+          </Show>
+        </ErrorCard>
+      )}
+    </Show>
+  );
+};
+
+/**
  * Everyone who favourited or boosted the post, one flat list of accounts. A
  * leaf of the who-lists route (App.tsx): a new `:id` or a new tab is a new
  * list, and neither endpoint pages (who-lists-api.ts), so there is no store
@@ -158,9 +207,7 @@ export const WhoList = (props: { list: AccountWhoList }) => {
       {/* Empty-success state: the fetch settled without accounts and without
           an error — waiting for it is the layout's Loading boundary, not a row here. */}
       <Show when={error() === undefined && accounts().length === 0}>
-        <p role="status" class={noticeRow}>
-          {props.list.empty}
-        </p>
+        <EmptyList list={props.list} onRetry={retry} />
       </Show>
 
       <Show when={accounts().length > 0}>
@@ -256,9 +303,7 @@ export const ReactionsList = () => {
       {/* Also the answer of an instance running with `show_reactions: false`,
           which withholds the list as an empty one rather than as an error. */}
       <Show when={error() === undefined && groups().length === 0}>
-        <p role="status" class={noticeRow}>
-          {reactions.empty}
-        </p>
+        <EmptyList list={reactions} onRetry={retry} />
       </Show>
 
       <For each={groups()}>
@@ -364,7 +409,7 @@ export const WhoListsPage = (props: ParentProps<{ data: WhoListsArrival }>) => {
         </Show>
         <h2 class={css({ fontSize: "sm", fontWeight: "semibold" })}>
           {/* Until the conversation's answer lands — or when it fails, which
-              the lists themselves survive — the post is all the heading can
+              a list with rows survives — the post is all the heading can
               name. Its own boundary, so waiting for the author holds back the
               heading alone. */}
           <Loading fallback="Post">
