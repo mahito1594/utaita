@@ -39,3 +39,4 @@ Template:
 | [0015](./0015-sign-in-gates-only-personal-surfaces.md) | Sign-in gates only the feeds; visibility is the server's call |
 | [0016](./0016-reflecting-a-write-across-views.md) | Reflecting a write across every view of a status (draft) |
 | [0017](./0017-solid-2-data-fetching.md) | Route data on Solid 2 — async memos, a pending row on param switches |
+| [0018](./0018-focus-on-navigation.md) | Focus follows a navigation to another page |

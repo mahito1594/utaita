@@ -9,6 +9,7 @@ import {
   Show,
 } from "solid-js";
 import { css } from "../../../styled-system/css";
+import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import {
   useCanGoBack,
   useRetentionFrameMarker,
@@ -344,6 +345,8 @@ export const WhoListsPage = (props: ParentProps) => {
   const navigate = useNavigate();
   // Answered by the frame the leaf below marks (WhoList, ReactionsList).
   const canGoBack = useCanGoBack();
+  let headingEl: HTMLHeadingElement | undefined;
+  useArrivalLanding(() => headingEl);
 
   // A cache hit on the conversation the reader came from, and the request the
   // preload started on a direct arrival (who-lists-query.ts).
@@ -408,7 +411,10 @@ export const WhoListsPage = (props: ParentProps) => {
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
         </Show>
-        <h2 class={css({ fontSize: "sm", fontWeight: "semibold" })}>
+        <h2
+          ref={headingEl}
+          class={css({ fontSize: "sm", fontWeight: "semibold" })}
+        >
           {/* Until the conversation's answer lands — or when it fails, which
               a list with rows survives — the post is all the heading can
               name. Its own boundary, so waiting for the author holds back the

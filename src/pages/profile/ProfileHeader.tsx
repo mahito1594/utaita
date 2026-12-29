@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { css } from "../../../styled-system/css";
+import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import { EmojiText } from "../../entities/status/EmojiText";
 import { StatusContent } from "../../entities/status/StatusContent";
 import { safeExternalHref } from "../../entities/status/url";
@@ -181,6 +182,11 @@ export const ProfileHeader = (props: { account: Account }) => {
   const emojis = () => props.account.emojis ?? [];
   const displayName = () =>
     props.account.display_name || props.account.acct || "?";
+  let nameEl: HTMLHeadingElement | undefined;
+  // Registered here, not in the page: this header is recreated for another
+  // account and kept across the tabs and follow lists of one.
+  useArrivalLanding(() => nameEl);
+
   // Present because the fetch asks for it (profile-api.ts); all-false for an
   // anonymous viewer, so nothing shows. Acting on it is Phase 2.
   const relationship = () => props.account.pleroma?.relationship;
@@ -238,7 +244,7 @@ export const ProfileHeader = (props: { account: Account }) => {
             )}
           </Show>
           <div class={css({ flex: 1, minWidth: 0, mt: "10" })}>
-            <h2 class={displayNameStyle}>
+            <h2 ref={nameEl} class={displayNameStyle}>
               <EmojiText text={displayName()} emojis={emojis()} />
             </h2>
             {/* Always the full acct, domain included: a remote handle without

@@ -8,6 +8,7 @@ import {
 } from "solid-js";
 import { css, cx } from "../../../styled-system/css";
 import type { ApiError } from "../../api/client";
+import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import {
   notificationId,
   type ParsedNotification,
@@ -164,6 +165,7 @@ export const NotificationsPage = () => {
   // request settles (the same bridge as src/ui/Sentinel.tsx).
   const [retryingRead, setRetryingRead] = createSignal(false);
   let headingEl: HTMLHeadingElement | undefined;
+  useArrivalLanding(() => headingEl);
 
   const finishRead = (seq: number, error: ApiError | undefined): void => {
     if (disposed || seq !== readSeq) return;
@@ -337,8 +339,9 @@ export const NotificationsPage = () => {
   return (
     <ListPanel
       barStart={
-        // Focusable from script only: where focus goes when the read error's
-        // Retry succeeds and the notice holding it unmounts.
+        // Focusable from script only: where focus goes when a link opens the
+        // page, and when the read error's Retry succeeds and the notice
+        // holding it unmounts.
         <h2 ref={headingEl} tabindex="-1" class={heading}>
           Notifications
         </h2>
