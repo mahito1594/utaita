@@ -25,7 +25,7 @@ export const errorMessage = (body: unknown): string | undefined =>
 // Same-origin by design: the instance serves this frontend itself, and the
 // dev proxy replays the same shape locally. Cookies stay home: Akkoma copies
 // a Bearer token into its session cookie and honours that cookie on a request
-// without the header, which would outlive a sign-out (docs/PLAN.ja.md).
+// without the header, which would outlive a sign-out (docs/akkoma-quirks.md).
 export const client = createClient<paths>({
   baseUrl: "/",
   credentials: "omit",

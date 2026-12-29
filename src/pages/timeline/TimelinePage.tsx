@@ -176,7 +176,9 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
     // on it — even when nothing new arrived, so the response to the action
     // doesn't vary by outcome. A refresh that fails, or that finds another
     // already in flight, returns before this point and keeps the reading
-    // position (a failure's notice carries role="alert" instead).
+    // position (a failure's notice carries role="alert" instead). There is no
+    // way back to the place the reader left: after a full page of arrivals
+    // the gap marker leads there.
     window.scrollTo(0, 0);
     announceRefreshOutcome(
       applied === 0

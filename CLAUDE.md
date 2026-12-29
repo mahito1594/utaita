@@ -10,13 +10,13 @@ working generator ([#120](https://github.com/mahito1594/utaita/issues/120)).
 
 ## Where things are documented
 
-- Roadmap and phase status: [docs/PLAN.ja.md](docs/PLAN.ja.md) (Akkoma
-  pitfalls are listed at the bottom)
+- Roadmap, phase status, unfinished stories, the Icebox and phase done
+  conditions: [docs/roadmap.md](docs/roadmap.md) (in Japanese)
+- Akkoma behavior that differs from its spec:
+  [docs/akkoma-quirks.md](docs/akkoma-quirks.md)
 - How we work (phase lifecycle, rule of three, which language and file to
   edit): @docs/process.md
 - Decisions with lasting consequences: [docs/adr/](docs/adr/)
-- Stories (features with acceptance criteria), the Icebox of unassigned
-  stories, and phase done conditions: [docs/stories.ja.md](docs/stories.ja.md)
 - Bugs and story-less debt (a refactor, a missing guard): GitHub issues.
   They do not need to stay in sync with the code's checkbox state, so they
   live outside the repository

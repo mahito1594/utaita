@@ -172,9 +172,9 @@ export const createSegmentStore = <T>(
   //
   // Serialised on purpose: concurrent older-fetches would race the pure
   // `appendOlder` reducer (each response could merge segments away, moving
-  // the other's target). Approach A in the review — later fetches queue
-  // rather than being silently dropped; a per-anchor parallel model is
-  // iceboxed in stories.ja.md pending dogfooding evidence.
+  // the other's target). Later fetches queue rather than being silently
+  // dropped; a per-anchor parallel model is in the Icebox of docs/roadmap.md,
+  // pending dogfooding evidence.
   //
   // The queue itself is a plain variable, mirrored into the signal for the
   // busy rows: a signal write is only read back after the next flush, and

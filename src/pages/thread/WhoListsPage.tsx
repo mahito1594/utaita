@@ -440,7 +440,7 @@ export const WhoListsPage = (props: ParentProps) => {
             {(list: ListDefinition) => (
               // A tab switch is a move within one page, so it replaces the
               // entry instead of adding one: Back stays a history back out of
-              // the page, which scroll restoration needs (docs/stories.ja.md).
+              // the page, which scroll restoration needs.
               <a href={whoListPath(params.id, list)} replace class={tabLink}>
                 {list.label}
                 {/* The count alone waits for the conversation: without a

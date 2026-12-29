@@ -45,7 +45,7 @@ class FakeIntersectionObserver {
 // type system vouches for their shape, and no real instance data enters the
 // repo (ADR-0002 amendment). Newest-first (descending ids), like every real
 // page — flake IDs are lexicographically comparable, and a newer status
-// carries a larger id (docs/PLAN.ja.md, Akkoma pitfalls).
+// carries a larger id (docs/akkoma-quirks.md).
 const statuses: Status[] = [
   {
     id: "110000000000000002",
@@ -70,8 +70,7 @@ const statuses: Status[] = [
 ];
 
 // A fixture status whose id sorts newer than everything in `statuses` above
-// (flake IDs are lexicographically comparable — docs/PLAN.ja.md, Akkoma
-// pitfalls).
+// (flake IDs are lexicographically comparable — docs/akkoma-quirks.md).
 const newerStatus = (id: string, content: string): Status => ({
   id,
   content: `<p>${content}</p>`,
@@ -294,7 +293,7 @@ test("a refresh failure surfaces a notice without blanking existing content", as
 
 test("a scroll-triggered sentinel loads and appends an older page", async () => {
   // Lexicographically older than every id in `statuses` (flake IDs sort by
-  // id — docs/PLAN.ja.md, Akkoma pitfalls), consistent with the fixtures'
+  // id — docs/akkoma-quirks.md), consistent with the fixtures'
   // descending-id invariant.
   const olderStatus = newerStatus("109999999999999999", "Older fixture status");
   server.use(

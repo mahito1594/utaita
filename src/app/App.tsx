@@ -108,7 +108,8 @@ const Layout = (props: ParentProps) => {
             })}
           >
             {/* The way back to the top of the home timeline from anywhere,
-              wearing the heading's own colour rather than a link's. */}
+              wearing the heading's own colour rather than a link's. It is
+              also why a profile carries no Back button of its own. */}
             <a
               href="/"
               class={css({ color: "inherit", textDecoration: "none" })}
@@ -196,7 +197,8 @@ const ProfileMediaTab = () => <ProfilePosts tab={media} />;
 
 // The two follow lists are leaves of the same route for the same reason, even
 // though the tab bar does not name them: they are reached from the header's
-// counts (ProfileHeader.tsx).
+// counts (ProfileHeader.tsx), because five tabs would wrap on a 375px
+// screen.
 const ProfileFollowingList = () => <FollowList list={following} />;
 const ProfileFollowersList = () => <FollowList list={followers} />;
 

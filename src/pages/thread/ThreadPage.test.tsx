@@ -19,7 +19,7 @@ import { preloadThread } from "./thread-query";
 // type system vouches for their shape, and no real instance data enters the
 // repo (ADR-0002 amendment). Ids are 18 characters like real flake ids but
 // deliberately not in time order, because inside a thread the two orders come
-// apart (docs/PLAN.ja.md, Akkoma pitfalls).
+// apart (docs/akkoma-quirks.md).
 const status = (fields: {
   id: string;
   body: string;
@@ -230,7 +230,7 @@ test("times the posts of a conversation to the minute", async () => {
 
 test("says so when the post a reply answers has never been fetched", async () => {
   // Akkoma's sentinel for a parent this instance does not hold; the card's own
-  // "replying to" line cannot tell that story (docs/PLAN.ja.md, pitfalls).
+  // "replying to" line cannot tell that story (docs/akkoma-quirks.md).
   const orphan = status({
     id: SUBJECT_ID,
     body: "A reply to something remote",

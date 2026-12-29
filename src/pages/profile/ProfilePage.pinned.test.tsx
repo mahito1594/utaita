@@ -49,8 +49,7 @@ const post = (id: string, body: string): Status => ({
 });
 
 // A remote account's featured collection arrives with more than one entry, so
-// the strip is a list rather than a single row (docs/PLAN.ja.md, Akkoma
-// pitfalls).
+// the strip is a list rather than a single row (docs/akkoma-quirks.md).
 const pinnedPosts: Status[] = [
   post("110000000000000009", "Alice's pinned post"),
   post("110000000000000008", "Alice's second pinned post"),

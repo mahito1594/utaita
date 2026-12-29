@@ -29,7 +29,7 @@ const account = {
 };
 
 // Akkoma's sentinel for a parent this instance does not hold, with the real
-// parent's AP id in the Akkoma extension (docs/PLAN.ja.md, pitfalls).
+// parent's AP id in the Akkoma extension (docs/akkoma-quirks.md).
 const orphanSubject: Status = {
   id: SUBJECT_ID,
   content: "<p>The post that was opened</p>",

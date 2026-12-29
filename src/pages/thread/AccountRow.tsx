@@ -53,7 +53,7 @@ const acctLine = css({ ...truncated, color: "text.muted", fontSize: "xs" });
  * order.
  *
  * Bios, relationship badges and a follow button are not part of it; following
- * from a list is Phase 2 work (docs/PLAN.ja.md).
+ * from a list is Phase 2 work (docs/roadmap.md).
  */
 export const AccountRow = (props: { account: Account }) => {
   const acct = () => props.account.acct ?? "";

@@ -90,8 +90,7 @@ const bob: Account = {
 };
 
 // Descending ids, like every real page — flake IDs are lexicographically
-// comparable, and a newer status carries a larger id (docs/PLAN.ja.md, Akkoma
-// pitfalls).
+// comparable, and a newer status carries a larger id (docs/akkoma-quirks.md).
 const post = (id: string, body: string, author: Account = alice): Status => ({
   id,
   content: `<p>${body}</p>`,

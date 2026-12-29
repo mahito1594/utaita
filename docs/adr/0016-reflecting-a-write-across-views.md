@@ -16,7 +16,7 @@ CW toggle in `StatusCard.tsx` and `QuoteCard.tsx`, the reveal in
 `MediaGrid.tsx`). None of the five offers a way to replace one status.
 
 The favourite / boost / bookmark / reaction story
-([stories.ja.md](../stories.ja.md), Phase 2) is the first write whose
+([roadmap.md](../roadmap.md), Phase 2) is the first write whose
 result must show on every view of the status at once, and ADR-0004 named
 exactly this as its exit line. Reaching that line with the primitives ADR-0004
 chose — `action()` + `revalidate()` — costs more than it looks:

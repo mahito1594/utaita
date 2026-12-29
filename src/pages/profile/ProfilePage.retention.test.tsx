@@ -86,7 +86,7 @@ const post = (id: string, body: string): Status => ({
 });
 
 // Fixed-width ids so the descending numbering is also descending
-// lexicographically, as flake ids are (docs/PLAN.ja.md, Akkoma pitfalls).
+// lexicographically, as flake ids are (docs/akkoma-quirks.md).
 const idOf = (n: number): string =>
   `1200000000000${String(n).padStart(5, "0")}`;
 

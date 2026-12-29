@@ -68,7 +68,7 @@ const status = (id: string, content: string): Status => ({
 // A full 40-item page: exactly the server's clamp, which is what leaves the
 // store willing to fetch more below it. Newest-first (descending ids), like
 // every real page — flake IDs are lexicographically comparable
-// (docs/PLAN.ja.md, Akkoma pitfalls).
+// (docs/akkoma-quirks.md).
 const firstPage: Status[] = Array.from({ length: 40 }, (_, i) => {
   const n = 40 - i;
   return status(`12000000000000${String(n).padStart(4, "0")}`, `Post ${n}`);

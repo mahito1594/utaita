@@ -19,7 +19,7 @@ const decodePixels = (hash: string): Uint8ClampedArray | undefined => {
 /**
  * Blurred placeholder for hidden/loading media. Degrades to a plain
  * `bg.subtle` rectangle when the hash is missing (remote attachments often
- * lack it — PLAN pitfalls), the hash is invalid, or the environment has no
+ * lack it — docs/akkoma-quirks.md), the hash is invalid, or the environment has no
  * 2D canvas (happy-dom).
  */
 export const BlurhashImage = (props: { blurhash: string | null }) => {
