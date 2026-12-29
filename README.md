@@ -10,7 +10,9 @@ was generated from it — see [ADR-0002](./docs/adr/0002-api-client.md)).
 
 ## Development setup
 
-Requires Node 24 and pnpm (managed via [mise](https://mise.jdx.dev/)).
+Requires Node and pnpm. The versions are pinned in [mise.toml](./mise.toml)
+and the `packageManager` field of [package.json](./package.json);
+[mise](https://mise.jdx.dev/) installs both.
 
 ```bash
 pnpm install
@@ -20,11 +22,10 @@ pnpm dev
 
 The dev server proxies `/api`, `/oauth`, `/nodeinfo`, `/static-fe`, and
 `/favicon.png` to `DEV_INSTANCE_URL`, so the app talks to a real instance
-while staying same-origin. If `DEV_ACCESS_TOKEN` is set, the proxy injects it server-side
-as an `Authorization` header; the token never reaches the browser
-([ADR-0006](./docs/adr/0006-dev-token-injection.md)). Leave it unset to
-exercise the unauthenticated paths (401 or 403 — it differs per endpoint;
-see the Akkoma pitfalls in [docs/PLAN.md](./docs/PLAN.md)).
+while staying same-origin. Sign in through the app itself. Requests carry no
+token while you are signed out, so stay signed out to exercise the
+unauthenticated paths (401 or 403 — it differs per endpoint; see the Akkoma
+pitfalls in [docs/PLAN.md](./docs/PLAN.md)).
 
 ## Scripts
 
