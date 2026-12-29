@@ -19,7 +19,7 @@ import { posts, profileTabPath } from "./profile-tabs";
 // instance's default header is a blank image, so there is nothing to show).
 const headerBandShape = {
   height: "24",
-  width: "100%",
+  width: "full",
   bg: "bg.subtle",
 } as const;
 
@@ -57,7 +57,7 @@ const avatarRow = css({
   // would push the avatar down until it cleared the band entirely.
   alignItems: "flex-start",
   gap: "3",
-  minWidth: 0,
+  minWidth: "0",
   // Only the avatar hangs over the band above; the names cancel the pull
   // with a matching `mt` so they start at the band's edge.
   mt: "-10",
@@ -86,7 +86,7 @@ const acctStyle = css({ ...truncated, fontSize: "sm", color: "text.muted" });
 const originLinkStyle = css({
   ...truncated,
   display: "inline-block",
-  maxWidth: "100%",
+  maxWidth: "full",
   mt: "1",
   fontSize: "xs",
   color: "text.muted",
@@ -122,7 +122,7 @@ const fieldList = css({
 });
 
 const fieldName = css({ ...truncated, color: "text.muted" });
-const fieldValue = css({ minWidth: 0 });
+const fieldValue = css({ minWidth: "0" });
 
 const countsRow = css({ display: "flex", gap: "4", fontSize: "sm" });
 
@@ -242,7 +242,7 @@ export const ProfileHeader = (props: { account: Account }) => {
               />
             )}
           </Show>
-          <div class={css({ flex: 1, minWidth: 0, mt: "10" })}>
+          <div class={css({ flex: "[1]", minWidth: "0", mt: "10" })}>
             <h2 ref={nameEl} class={displayNameStyle}>
               <EmojiText text={displayName()} emojis={emojis()} />
             </h2>

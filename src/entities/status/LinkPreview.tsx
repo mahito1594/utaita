@@ -30,7 +30,7 @@ const CardBody = (props: { card: Card }) => (
             flexShrink: 0,
             objectFit: "cover",
             bg: "bg.subtle",
-            aspectRatio: "1",
+            aspectRatio: "square",
           })}
         />
       )}
@@ -43,7 +43,7 @@ const CardBody = (props: { card: Card }) => (
         gap: "0.5",
         py: "2",
         pr: "2.5",
-        minWidth: 0,
+        minWidth: "0",
         "&:first-child": { pl: "2.5" },
       })}
     >

@@ -18,7 +18,7 @@ const panel = css({
   // these negative margins — the whole panel, bar and rows alike, meets the
   // viewport edges the way the header does.
   //
-  // `md`, matching App.tsx's `column.maxWidth: { md: "600px" }`: the column
+  // `md`, matching App.tsx's `column.maxWidth: { md: "[600px]" }`: the column
   // is only capped from `md` up, so "flush, full-bleed panel" and "column is
   // uncapped" are the same condition by construction — no viewport width
   // can produce a capped-but-still-flush band (a bespoke 600px breakpoint
@@ -95,7 +95,7 @@ const bar = css({
 const refreshIconSpinning = css({
   animation: "spin",
   _motionReduce: {
-    animation: "none",
+    animation: "[none]",
     opacity: "0.5",
   },
 });

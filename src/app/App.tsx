@@ -43,7 +43,7 @@ import { OAuthCallback } from "./OAuthCallback";
 // panel/bar treatment keys off of (src/ui/ListPanel.tsx): the flush, full-bleed
 // bar is only correct exactly while the column is uncapped, so both key off
 // the same `md` condition instead of syncing a width literal across files.
-const column = { maxWidth: { md: "600px" }, mx: "auto", px: "4" } as const;
+const column = { maxWidth: { md: "[600px]" }, mx: "auto", px: "4" } as const;
 
 // Where the gate screen itself can be showing: the paths the gate stands on
 // — the timelines' own, taken from the definitions the routes below are built

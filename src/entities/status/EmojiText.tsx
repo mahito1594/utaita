@@ -24,7 +24,7 @@ export const EmojiText = (props: {
           loading="lazy"
           class={css({
             display: "inline-block",
-            height: "1.25em",
+            height: "[1.25em]",
             width: "auto",
             verticalAlign: "text-bottom",
           })}

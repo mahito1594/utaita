@@ -69,7 +69,7 @@ const tabBar = css({ display: "flex" });
 // Router-driven active styling: the router sets `aria-current="page"` on an exact
 // match, which is the only state saying which list is open.
 const tabLink = css({
-  flex: 1,
+  flex: "[1]",
   textAlign: "center",
   py: "3",
   fontSize: "sm",

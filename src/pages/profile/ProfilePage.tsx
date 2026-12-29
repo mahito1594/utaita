@@ -69,7 +69,7 @@ const tabBar = css({
 // (TimelineShell.tsx): the router sets `aria-current="page"` on an exact match,
 // so `/accounts/alice` is not current while `/accounts/alice/media` is shown.
 const tabLink = css({
-  flex: 1,
+  flex: "[1]",
   textAlign: "center",
   py: "3",
   fontSize: "sm",
@@ -101,7 +101,7 @@ const postRowBody = css({ px: "3", py: "3" });
 
 // A one-line outlet while the list is out would let the browser clamp the
 // scroll position; a viewport's worth of height keeps the reader where they were.
-export const loadingRow = css({ minH: "100dvh" });
+export const loadingRow = css({ minH: "[100dvh]" });
 
 // A 404 is the one answer that repeating the request cannot change.
 const retryable = (error: ApiError): boolean =>

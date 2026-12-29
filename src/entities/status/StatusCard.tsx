@@ -65,7 +65,7 @@ const tappableStyle = css({ cursor: "pointer" });
 // occurrence); `alignSelf` keeps the rule under the words in a column.
 const originLinkStyle = css({
   alignSelf: "flex-start",
-  maxWidth: "100%",
+  maxWidth: "full",
   fontSize: "xs",
   color: "text.muted",
   textDecoration: "underline",
@@ -257,7 +257,7 @@ export const StatusCard = (props: {
         </div>
       </Show>
       <Show when={props.status.reblog}>
-        <div class={css({ ...metaLine, minWidth: 0 })}>
+        <div class={css({ ...metaLine, minWidth: "0" })}>
           <Repeat2 size={14} aria-hidden="true" />
           <span
             class={css({
@@ -279,7 +279,7 @@ export const StatusCard = (props: {
           display: "flex",
           alignItems: "center",
           gap: "2",
-          minWidth: 0,
+          minWidth: "0",
         })}
       >
         <Show when={authorPath()} fallback={<Avatar />}>
@@ -300,7 +300,7 @@ export const StatusCard = (props: {
           )}
           {/* biome-ignore-end lint/a11y/useAnchorContent: see the start */}
         </Show>
-        <div class={css({ flex: 1, minWidth: 0 })}>
+        <div class={css({ flex: "[1]", minWidth: "0" })}>
           <div
             class={css({
               fontWeight: "semibold",
@@ -391,7 +391,7 @@ export const StatusCard = (props: {
             alignItems: "center",
             justifyContent: "space-between",
             gap: "2",
-            width: "100%",
+            width: "full",
             textAlign: "left",
             px: "2.5",
             py: "1.5",
@@ -403,7 +403,7 @@ export const StatusCard = (props: {
             cursor: "pointer",
           })}
         >
-          <span class={css({ minWidth: 0, wordBreak: "break-word" })}>
+          <span class={css({ minWidth: "0", wordBreak: "break-word" })}>
             <EmojiText text={spoiler()} emojis={subject().emojis ?? []} />
           </span>
           <span

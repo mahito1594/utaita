@@ -14,7 +14,7 @@ const rowBody = css({
   gap: "2",
   px: "3",
   py: "3",
-  minWidth: 0,
+  minWidth: "0",
   color: "inherit",
   textDecoration: "none",
 });
@@ -38,7 +38,7 @@ const truncated = {
   whiteSpace: "nowrap",
 } as const;
 
-const nameColumn = css({ flex: 1, minWidth: 0 });
+const nameColumn = css({ flex: "[1]", minWidth: "0" });
 const displayLine = css({
   ...truncated,
   fontWeight: "semibold",

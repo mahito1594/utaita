@@ -39,13 +39,13 @@ export const MediaOverlay = (props: {
       }}
       class={css({
         position: "fixed",
-        inset: 0,
-        m: 0,
+        inset: "0",
+        m: "0",
         border: "none",
-        width: "100%",
-        height: "100%",
-        maxWidth: "100%",
-        maxHeight: "100%",
+        width: "full",
+        height: "full",
+        maxWidth: "full",
+        maxHeight: "full",
         bg: "bg.backdrop",
         display: "flex",
         flexDirection: "column",
@@ -59,8 +59,8 @@ export const MediaOverlay = (props: {
         src={props.attachment.url}
         alt={props.attachment.description ?? ""}
         class={css({
-          maxWidth: "100%",
-          maxHeight: "85vh",
+          maxWidth: "full",
+          maxHeight: "[85vh]",
           objectFit: "contain",
           borderRadius: "sm",
         })}
@@ -74,7 +74,7 @@ export const MediaOverlay = (props: {
               px: "3",
               py: "1",
               fontSize: "sm",
-              maxWidth: "600px",
+              maxWidth: "[600px]",
             })}
           >
             {description()}
