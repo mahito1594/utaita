@@ -482,6 +482,7 @@ test("a sign-in this tab started exchanges the code even with a token already st
         scope: "read write",
       });
     }),
+    recordRevokes([]),
     homeTimelineOk(),
   );
   window.history.replaceState(
@@ -713,6 +714,131 @@ test("a Phase 1 token alone is no session: a thread is fetched anonymously", asy
   expect(await findByText("The post that was opened")).toBeInTheDocument();
   expect(authorizations.length).toBeGreaterThan(0);
   expect(authorizations.every((value) => value === null)).toBe(true);
+});
+
+test("a re-sign-in revokes the token it replaces", async () => {
+  await signIn();
+  sessionStorage.setItem("utaita:oauth_state", "nonce-2");
+  const revoked: string[] = [];
+  server.use(
+    http.post("*/oauth/token", () =>
+      HttpResponse.json({ access_token: "tok-2", scope: "read write" }),
+    ),
+    recordRevokes(revoked),
+    homeTimelineOk(),
+  );
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=code-2&state=nonce-2",
+  );
+  const { findByText } = render(() => <App />);
+
+  expect(await findByText("Hello from fixture one")).toBeInTheDocument();
+  expect(localStorage.getItem("utaita:token")).toBe("tok-2");
+  // Not awaited by the sign-in, so it may land after the timeline.
+  await waitFor(() => expect(revoked).toEqual(["tok-1"]));
+});
+
+test("a re-sign-in whose old token cannot be revoked still succeeds", async () => {
+  await signIn();
+  sessionStorage.setItem("utaita:oauth_state", "nonce-2");
+  let revokeAttempted = false;
+  server.use(
+    http.post("*/oauth/token", () =>
+      HttpResponse.json({ access_token: "tok-2", scope: "read write" }),
+    ),
+    http.post("*/oauth/revoke", () => {
+      revokeAttempted = true;
+      return HttpResponse.error();
+    }),
+    homeTimelineOk(),
+  );
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=code-2&state=nonce-2",
+  );
+  const { findByText } = render(() => <App />);
+
+  expect(await findByText("Hello from fixture one")).toBeInTheDocument();
+  await waitFor(() => expect(revokeAttempted).toBe(true));
+  expect(localStorage.getItem("utaita:token")).toBe("tok-2");
+});
+
+test("a re-sign-in handed the stored token back does not revoke it", async () => {
+  // A cookie holding only the user makes the instance reissue its newest
+  // token for this app, which is the stored one (ADR-0003).
+  await signIn();
+  localStorage.setItem("utaita:access_token", "tok-legacy");
+  sessionStorage.setItem("utaita:oauth_state", "nonce-2");
+  const revoked: string[] = [];
+  server.use(tokenExchangeOk(), recordRevokes(revoked), homeTimelineOk());
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=code-2&state=nonce-2",
+  );
+  const { findByText } = render(() => <App />);
+
+  expect(await findByText("Hello from fixture one")).toBeInTheDocument();
+  // The Phase 1 revoke is sent after the stored token's would be, so its
+  // arrival is what shows that the other was never sent.
+  await waitFor(() => expect(revoked).toEqual(["tok-legacy"]));
+  expect(localStorage.getItem("utaita:token")).toBe("tok-1");
+});
+
+test("a token handed back after another tab replaced it is neither stored nor revokes the new one", async () => {
+  await signIn();
+  sessionStorage.setItem("utaita:oauth_state", "nonce-2");
+  const revoked: string[] = [];
+  let timelineAuthHeader: string | null = null;
+  server.use(
+    http.post("*/oauth/token", () => {
+      // The other tab finishes its own sign-in, revoking tok-1, while this
+      // exchange is on its way back with tok-1.
+      localStorage.setItem("utaita:token", "tok-other");
+      return HttpResponse.json({ access_token: "tok-1", scope: "read write" });
+    }),
+    recordRevokes(revoked),
+    http.get("*/api/v1/timelines/home", ({ request }) => {
+      timelineAuthHeader = request.headers.get("Authorization");
+      return HttpResponse.json(statuses);
+    }),
+  );
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=code-2&state=nonce-2",
+  );
+  const { findByText } = render(() => <App />);
+
+  expect(await findByText("Hello from fixture one")).toBeInTheDocument();
+  expect(timelineAuthHeader).toBe("Bearer tok-other");
+  expect(localStorage.getItem("utaita:token")).toBe("tok-other");
+  expect(revoked).toEqual([]);
+});
+
+test("a token handed back after another tab signed out is not stored", async () => {
+  await signIn();
+  sessionStorage.setItem("utaita:oauth_state", "nonce-2");
+  server.use(
+    http.post("*/oauth/token", () => {
+      localStorage.removeItem("utaita:token");
+      return HttpResponse.json({ access_token: "tok-1", scope: "read write" });
+    }),
+  );
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=code-2&state=nonce-2",
+  );
+  const { findByRole } = render(() => <App />);
+
+  expect(await findByRole("alert")).toHaveTextContent(
+    /signed out in another tab/,
+  );
+  expect(localStorage.getItem("utaita:token")).toBeNull();
 });
 
 test("a re-sign-in without write keeps the session that works", async () => {

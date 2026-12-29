@@ -114,6 +114,31 @@ export const login = async (): Promise<Result<void, SessionError>> => {
   return ok(undefined);
 };
 
+const openSession = (): void => {
+  setAuthenticated(true);
+  // Preloads that ran before login cached 401/403 Results; flush everything
+  // so the now-authenticated pages refetch (discussion decision 2026-07-12).
+  // Invalidation is synchronous; the refetches belong to whichever page reads
+  // next, so there is nothing here to wait for.
+  revalidate();
+};
+
+// The stored token is the other tab's doing, so this sign-in ends the way that
+// tab did: in its session, or signed out.
+const followOtherTab = (
+  stored: string | undefined,
+): Result<void, SessionError> => {
+  if (stored === undefined) {
+    setAuthenticated(false);
+    return err({
+      kind: "flow",
+      message: "signed out in another tab — log in again",
+    });
+  }
+  openSession();
+  return ok(undefined);
+};
+
 export const completeLogin = async (
   code: string,
   state: string | undefined,
@@ -130,6 +155,7 @@ export const completeLogin = async (
       message: "no registered app — retry the login",
     });
   }
+  const before = loadToken();
   const token = await exchangeCode({
     clientId: credentials.clientId,
     clientSecret: credentials.clientSecret,
@@ -139,6 +165,12 @@ export const completeLogin = async (
   if (!token.ok) return token;
   const { access_token, scope } = token.value;
   const { clientId, clientSecret } = credentials;
+  // Another tab replaced or dropped the stored token while the exchange ran, and
+  // revoked it, so the instance handing that same token back is a stale answer:
+  // saving it would swap the session that works for a dead one.
+  const current = loadToken();
+  if (access_token === before && current !== before)
+    return followOtherTab(current);
   const legacy = loadLegacyToken();
   if (!grantsReadWrite(scope)) {
     // Awaited and revoked so that a retry from a cookie holding only the user
@@ -173,19 +205,19 @@ export const completeLogin = async (
   }
   saveToken(access_token);
   // The exchange just moved the instance's session cookie to the new token,
-  // so revoking the Phase 1 one cannot end that session.
+  // so revoking the older ones cannot end that session. From a cookie holding
+  // only the user, though, the instance can hand back the stored token itself
+  // (ADR-0003), and that one is the session.
+  // `current`, not `before`: the token to revoke is the one this save drops.
+  if (current !== undefined && current !== access_token)
+    void revokeToken({ clientId, clientSecret, token: current });
   if (legacy !== undefined)
     void revokeToken({ clientId, clientSecret, token: legacy }).then(
       (revoked) => {
         if (revoked.ok) clearLegacyToken();
       },
     );
-  setAuthenticated(true);
-  // Preloads that ran before login cached 401/403 Results; flush everything
-  // so the now-authenticated pages refetch (discussion decision 2026-07-12).
-  // Invalidation is synchronous; the refetches belong to whichever page reads
-  // next, so there is nothing here to wait for.
-  revalidate();
+  openSession();
   return ok(undefined);
 };
 
