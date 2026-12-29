@@ -22,6 +22,8 @@ paying for itself, delete it.
 
 ### Wrap-up
 
+- [ ] Work through the manual checks still open, including unticked ones in
+      merged PRs
 - [ ] Check the phase's done condition against stories.ja.md
 - [ ] Retrospective: what worked, what to change in this file
 - [ ] Promote decisions worth keeping into ADRs
