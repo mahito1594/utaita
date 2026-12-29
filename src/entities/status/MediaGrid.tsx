@@ -65,7 +65,7 @@ export const MediaGrid = (props: {
             const extras = parseAttachmentExtras(attachment);
             return (
               <div
-                class={css({ minWidth: 0, overflow: "hidden" })}
+                class={css({ minWidth: "0", overflow: "hidden" })}
                 style={{
                   "aspect-ratio": single()
                     ? clampRatio(extras.aspectRatio)
@@ -89,7 +89,7 @@ export const MediaGrid = (props: {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              height: "100%",
+                              height: "full",
                               bg: "bg.subtle",
                               fontSize: "sm",
                             })}
@@ -107,7 +107,7 @@ export const MediaGrid = (props: {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              height: "100%",
+                              height: "full",
                               bg: "bg.subtle",
                               color: "accent.default",
                               fontSize: "sm",
@@ -127,9 +127,9 @@ export const MediaGrid = (props: {
                         aria-label={attachment.description || "view media"}
                         class={css({
                           display: "block",
-                          width: "100%",
-                          height: "100%",
-                          p: 0,
+                          width: "full",
+                          height: "full",
+                          p: "0",
                           border: "none",
                           bg: "transparent",
                           cursor: "zoom-in",
@@ -141,8 +141,8 @@ export const MediaGrid = (props: {
                           loading="lazy"
                           class={css({
                             display: "block",
-                            width: "100%",
-                            height: "100%",
+                            width: "full",
+                            height: "full",
                             objectFit: "cover",
                             bg: "bg.subtle",
                           })}
@@ -159,8 +159,8 @@ export const MediaGrid = (props: {
                         aria-label={attachment.description ?? undefined}
                         class={css({
                           display: "block",
-                          width: "100%",
-                          height: "100%",
+                          width: "full",
+                          height: "full",
                           objectFit: "contain",
                           bg: "bg.subtle",
                         })}
@@ -171,7 +171,7 @@ export const MediaGrid = (props: {
                         class={css({
                           display: "flex",
                           alignItems: "center",
-                          height: "100%",
+                          height: "full",
                           bg: "bg.subtle",
                           px: "2",
                         })}
@@ -182,7 +182,7 @@ export const MediaGrid = (props: {
                           controls
                           preload="metadata"
                           aria-label={attachment.description ?? undefined}
-                          class={css({ width: "100%" })}
+                          class={css({ width: "full" })}
                         />
                       </div>
                     </Match>
@@ -197,7 +197,7 @@ export const MediaGrid = (props: {
         <div
           class={css({
             position: "absolute",
-            inset: 0,
+            inset: "0",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

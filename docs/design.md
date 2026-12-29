@@ -48,7 +48,11 @@ palette's warm tone, but clearly not amaranth.
 
 Components consume semantic tokens only, and the set grows on demand: a new
 semantic name is added when a consumer needs a role the existing names do not
-cover.
+cover. The raw palette is a constant inside `panda.config.ts` and not a set of
+tokens, and Panda's `strictTokens` is on, so a palette name or a color literal
+in a component does not type-check. Two places escape the types: Panda's
+bracketed escape hatch (`"[85vh]"`), which is for dimensions with no token,
+and inline `style` attributes. A color in either is a bug.
 
 Spacing, radii and the type scale ride on Panda's preset tokens; nothing is
 overridden until a real screen demands it. The font is the preset's `sans`

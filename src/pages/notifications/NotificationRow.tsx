@@ -51,7 +51,7 @@ const UnreadLabel = (props: { unread: boolean }) => (
 // timeline's rows; Panda's spacing scale has no 9px step (the thread's 2px
 // spine uses `pl: "2.5"` the same way). Carried by the element that takes the
 // tap, so the inset is not dead space under the thumb (StatusCard.tsx).
-const inset = { pl: "9px", pr: "3", py: "3" } as const;
+const inset = { pl: "[9px]", pr: "3", py: "3" } as const;
 
 const rowBody = css({
   ...inset,
@@ -68,15 +68,15 @@ const headLine = css({
   display: "flex",
   alignItems: "center",
   gap: "2",
-  minWidth: 0,
+  minWidth: "0",
   fontSize: "sm",
 });
 
 const icon = css({ color: "accent.default", flexShrink: 0 });
 
 const words = css({
-  flex: 1,
-  minWidth: 0,
+  flex: "[1]",
+  minWidth: "0",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -112,7 +112,7 @@ const reactionEmoji = css({
   alignItems: "center",
   justifyContent: "center",
   fontSize: "md",
-  lineHeight: "1",
+  lineHeight: "none",
 });
 
 const reactionImage = css({ width: "5", height: "5", objectFit: "contain" });
@@ -363,13 +363,13 @@ const FollowBody = (props: {
         <img src={avatar()} alt="" loading="lazy" class={avatarImage} />
       )}
     </Show>
-    <div class={css({ flex: 1, minWidth: 0 })}>
+    <div class={css({ flex: "[1]", minWidth: "0" })}>
       <div
         class={css({
           display: "flex",
           alignItems: "center",
           gap: "1.5",
-          minWidth: 0,
+          minWidth: "0",
         })}
       >
         {props.icon}

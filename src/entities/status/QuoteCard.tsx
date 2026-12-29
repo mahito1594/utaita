@@ -89,7 +89,7 @@ export const QuoteCard = (props: { status: Status }) => {
           display: "flex",
           alignItems: "center",
           gap: "1.5",
-          minWidth: 0,
+          minWidth: "0",
           fontSize: "xs",
         })}
       >
@@ -163,7 +163,7 @@ export const QuoteCard = (props: { status: Status }) => {
             alignItems: "center",
             justifyContent: "space-between",
             gap: "2",
-            width: "100%",
+            width: "full",
             textAlign: "left",
             px: "2",
             py: "1",
@@ -175,7 +175,7 @@ export const QuoteCard = (props: { status: Status }) => {
             cursor: "pointer",
           })}
         >
-          <span class={css({ minWidth: 0, wordBreak: "break-word" })}>
+          <span class={css({ minWidth: "0", wordBreak: "break-word" })}>
             <EmojiText text={spoiler()} emojis={props.status.emojis ?? []} />
           </span>
           <span

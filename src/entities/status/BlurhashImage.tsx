@@ -44,15 +44,15 @@ export const BlurhashImage = (props: { blurhash: string | null }) => {
   return (
     // aria-hidden lives on the wrapper: Biome treats <canvas> itself as
     // interactive content and rejects both aria-hidden and role there.
-    <div aria-hidden="true" class={css({ width: "100%", height: "100%" })}>
+    <div aria-hidden="true" class={css({ width: "full", height: "full" })}>
       <canvas
         ref={canvas}
         width={RASTER}
         height={RASTER}
         class={css({
           display: "block",
-          width: "100%",
-          height: "100%",
+          width: "full",
+          height: "full",
           bg: "bg.subtle",
         })}
       />

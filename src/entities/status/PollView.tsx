@@ -32,8 +32,8 @@ export const PollView = (props: { poll: Poll }) => {
               aria-hidden="true"
               class={css({
                 position: "absolute",
-                insetBlock: 0,
-                left: 0,
+                insetBlock: "0",
+                left: "0",
                 bg: "bg.subtle",
               })}
               style={{ width: `${Math.round(option.ratio * 100)}%` }}
@@ -49,7 +49,7 @@ export const PollView = (props: { poll: Poll }) => {
                 fontSize: "sm",
               })}
             >
-              <span class={css({ minWidth: 0, wordBreak: "break-word" })}>
+              <span class={css({ minWidth: "0", wordBreak: "break-word" })}>
                 <EmojiText
                   text={option.title}
                   emojis={props.poll.emojis ?? []}

@@ -111,9 +111,12 @@ Only the ones with a gotcha; the rest are ordinary `package.json` scripts.
 
 ## Working agreements that affect code
 
-- Components consume semantic tokens only (`bg.*`, `text.*`, …); raw palette
-  references or hex literals in `src/` are a bug
-  ([docs/design.md](docs/design.md)).
+- Components consume semantic tokens only (`bg.*`, `text.*`, …). The types
+  enforce it: `strictTokens` is on and the raw palette is not a token set, so
+  a palette name or a hex literal in `src/` fails `pnpm typecheck`
+  ([docs/design.md](docs/design.md)). A one-off dimension with no token is
+  written in the escape-hatch form, `"[85vh]"`. The types cannot see inside
+  that form or inside a `style` attribute, so a color in either is a bug.
 - Commit messages carry the "why" of a change.
 
 ## Testing agreements ([docs/architecture/testing.md](docs/architecture/testing.md))

@@ -11,7 +11,7 @@ import { useArrivalLanding } from "../../entities/arrival/arrival-focus";
 import { ListPanel } from "../../ui/ListPanel";
 import { bubble, federated, home, local } from "./timelines";
 
-// `minWidth: 0` overrides the flex item default (`auto`), which would
+// `minWidth: "0"` overrides the flex item default (`auto`), which would
 // otherwise keep this row at its content width and defeat its own
 // `overflowX: auto` — the row needs to be allowed to shrink before it can
 // scroll instead of overflow the bar at narrow widths.

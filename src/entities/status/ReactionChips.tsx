@@ -12,7 +12,7 @@ const customReaction = css({ height: "8", width: "auto" });
 // against the image's height, and a glyph draws taller than the em it is
 // asked for (akkoma-fe holds the same ratio, 2.125em of text to 2.55em of
 // image). `lineHeight` 1 keeps the chip from growing a leading of its own.
-const unicodeReaction = css({ fontSize: "2xl", lineHeight: "1" });
+const unicodeReaction = css({ fontSize: "2xl", lineHeight: "none" });
 
 // The chip carries its own text size rather than inheriting one, so it looks
 // the same wherever it is placed — on a card and as the heading of a list of

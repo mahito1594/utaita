@@ -88,7 +88,7 @@ export const StatusContent = (props: StatusContentProps) => {
           // the relaxed line box (1.625em), so a line holding an emoji grows —
           // accepted: legibility of the emoji over uniform leading, with
           // vertical-align middle splitting the overflow to both sides.
-          height: "2em",
+          height: "[2em]",
           width: "auto",
           verticalAlign: "middle",
         },
