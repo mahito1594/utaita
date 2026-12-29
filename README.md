@@ -34,7 +34,7 @@ unauthenticated paths (401 or 403 — it differs per endpoint; see
 | --- | --- |
 | `pnpm dev` | Dev server with the instance proxy |
 | `pnpm test` | Run the test suite |
-| `pnpm check` | Everything CI checks: Biome, TypeScript, module boundaries, licenses |
+| `pnpm check` | Everything CI checks: Biome, TypeScript, module boundaries, licenses, documentation references |
 | `pnpm check:lint:fix` | Apply Biome's formatting and lint fixes |
 | `pnpm build` | Production build |
 
@@ -53,7 +53,8 @@ TypeScript 7), so a spec change triggers the migration tracked in
 - Roadmap, unfinished stories and the Icebox (in Japanese): [docs/roadmap.md](./docs/roadmap.md)
 - Akkoma behavior the client works around: [docs/akkoma-quirks.md](./docs/akkoma-quirks.md)
 - Decisions that span the codebase: [docs/architecture/](./docs/architecture/)
-- How we work: [docs/process.md](./docs/process.md)
+- Visual principles and layout rules: [docs/design.md](./docs/design.md)
+- How we work, and where each kind of knowledge is written down: [CLAUDE.md](./CLAUDE.md)
 
 ## License
 
