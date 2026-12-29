@@ -16,6 +16,12 @@
     {
       "matchDatasources": ["npm"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Frozen: no legitimate release is expected from upstream, so any new version is suspect (#120)",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["openapi-fetch"],
+      "enabled": false
     }
   ]
 }
