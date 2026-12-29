@@ -182,8 +182,7 @@ condition.
 - [x] I can view a profile with posts / replies / media tabs, and see the
       follow relationship (following / follows you). The follow lists
       (following / followers) belong to this story too. Follow actions are
-      Phase 2. Wireframe:
-      [docs/design/profile-page-20260830.html](./design/profile-page-20260830.html)
+      Phase 2.
   - The posts list uses `exclude_replies=true`. Akkoma drops self-replies
     with this flag too, but a client-side filter breaks pagination, so the
     quirk is accepted as is
@@ -253,7 +252,7 @@ condition.
       stays a card as the signal that a quote is foreign. Threads put the
       spine rule at the screen edge and make the body inset symmetric — the
       subject's two-channel mark stays. Rationale and rejected options:
-      [docs/design/timeline-density.md](./design/timeline-density.md)
+      [docs/design.md](./design.md)
 - [x] Thread screen polish: the Back button is an icon and the "Conversation"
       heading is tidied (the canGoBack branching stays) / post times inside a
       thread show to the minute (timeline cards keep the date; the
@@ -327,8 +326,10 @@ condition.
 - [ ] I can search for accounts, hashtags and posts.
 - [ ] I can browse my favourited / bookmarked posts (`/api/v1/favourites`,
       `/api/v1/bookmarks`).
-- [ ] Finish the login screen to its wireframe
-      ([docs/design/login-20260712.html](./design/login-20260712.html)).
+- [ ] Finish the login screen as one centered layout with four states:
+      idle, busy outbound ("Redirecting…"), busy return leg ("Signing in…",
+      no button), and error (the message above the button, which is the
+      retry).
       Deliberately left alone in Phase 1 — it is rarely seen, and the Phase 2
       token scope change (`read` → `read write`) sends everyone through the
       login screen again to re-authorize, so implementing it in that slot is

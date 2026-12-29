@@ -1,4 +1,4 @@
-// The gate screen (login-20260712 wireframe): one layout, four states —
+// The gate screen: one layout, four states —
 // idle, busy outbound (redirecting to authorize), busy return leg (rendered
 // by OAuthCallback via GateFrame), and error. It is a state, not a place:
 // no /login route exists, the AuthGate renders this at whatever URL the
@@ -10,8 +10,10 @@ import type { SessionError } from "../entities/session/session";
 
 // Shared frame for the login screen and the callback's busy state. The app
 // name itself already sits in the Layout header; here only the instance
-// host identifies where the user is signing in (wireframe decision: no
-// /api/v1/instance fetch before login).
+// host identifies where the user is signing in. Nothing is fetched from
+// /api/v1/instance before login: it would add a failure mode to the very
+// first screen for decoration, and the instance's own authorize page already
+// says what is being granted.
 export const GateFrame = (props: ParentProps) => (
   <div
     class={css({

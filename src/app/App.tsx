@@ -37,8 +37,8 @@ import { outlineButton } from "../ui/outline-button";
 import { LoginScreen } from "./LoginScreen";
 import { OAuthCallback } from "./OAuthCallback";
 
-// Single centered column, capped only from `md` up (app-shell wireframe
-// decision); shared by header and main so their edges align. Below `md` the
+// Single centered column, capped only from `md` up (docs/design.md); shared
+// by header and main so their edges align. Below `md` the
 // column is full viewport width — this is the invariant the timeline's
 // panel/bar treatment keys off of (src/ui/ListPanel.tsx): the flush, full-bleed
 // bar is only correct exactly while the column is uncapped, so both key off
@@ -196,7 +196,7 @@ const ProfileMediaTab = () => <ProfilePosts tab={media} />;
 
 // The two follow lists are leaves of the same route for the same reason, even
 // though the tab bar does not name them: they are reached from the header's
-// counts (docs/design/profile-page-20260830.html).
+// counts (ProfileHeader.tsx).
 const ProfileFollowingList = () => <FollowList list={following} />;
 const ProfileFollowersList = () => <FollowList list={followers} />;
 

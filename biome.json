@@ -12,7 +12,6 @@
       "!src/api/schema.d.ts",
       "!openapi.json",
       "!pnpm-lock.yaml",
-      "!docs/design",
       "!.claude",
       "!**/*.svg"
     ]

@@ -6,7 +6,7 @@ import { profilePath } from "../../entities/status/mention";
 import type { Account } from "./who-lists-api";
 
 // The inset the row carries so a tap anywhere on it opens the profile, at the
-// post rows' rhythm (docs/design/timeline-density.md). The rule underneath is
+// post rows' rhythm (docs/design.md). The rule underneath is
 // the enclosing row's, as it is for the post list (ProfilePage.tsx).
 const rowBody = css({
   display: "flex",

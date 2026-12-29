@@ -25,7 +25,7 @@ const errorBox = css({
 
 // Registration failures, authorize denial, code-exchange failures, and a
 // token granted without write all converge on the same inline message + the
-// button as retry (wireframe).
+// button as retry.
 const errorText = (error: SessionError): string => {
   switch (error.kind) {
     case "http":
@@ -46,7 +46,7 @@ const inlineLayout = css({
 });
 
 // On the gate screen the button is the screen's whole subject, so it takes
-// the hero shape and the message stacks above it (login-20260712 wireframe).
+// the hero shape and the message stacks above it.
 const stackedLayout = css({
   display: "flex",
   flexDirection: "column",

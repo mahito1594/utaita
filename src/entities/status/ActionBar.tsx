@@ -14,7 +14,7 @@ const item = css({
 });
 
 /**
- * Action row (wireframe bottom zone). Present from Phase 1 because card
+ * Action row, the card's bottom zone. Present from Phase 1 because card
  * height and spacing feed the design, but read-only until Phase 2 — plain
  * spans, deliberately not buttons, to avoid fake affordances.
  */

@@ -30,7 +30,7 @@ const permalinkStyle = css({
  * leaves (StatusContent, EmojiText, MediaGrid).
  *
  * It leads to the quoted post's own conversation, not to the conversation of
- * the post quoting it (docs/design/status-card-20260705.html) — which is also
+ * the post quoting it — which is also
  * what keeps it from being swallowed by the surrounding card's tap.
  */
 export const QuoteCard = (props: { status: Status }) => {

@@ -54,9 +54,9 @@ hardcoded.
       errors travel to the UI as values — ADR-0008 amendment)
 - [x] Design tokens in Panda (palette, typography, spacing, radius. Light theme
       only — dark mode rejected for a personal-use client; rationale in
-      [design/tokens.md](./design/tokens.md))
+      [design.md](./design.md))
 - [x] Rough wireframes for the two highest-impact pieces: app shell and status card
-      ([app-shell](./design/app-shell-20260705.html), [status-card](./design/status-card-20260705.html))
+      (removed once implemented)
 
 Learning goals: OpenAPI-driven development; how Akkoma advertises its API.
 

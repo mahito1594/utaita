@@ -46,7 +46,7 @@ const identity = css({
   flexDirection: "column",
   gap: "2",
   // Same 12px inset as the post rows below, so the names and the posts share
-  // one vertical line (docs/design/timeline-density.md).
+  // one vertical line (docs/design.md).
   p: "3",
 });
 
@@ -170,8 +170,7 @@ const Count = (props: {
 
 /**
  * The profile's identity block: header image, avatar, names, bio, fields and
- * counts, in the zone order the wireframe fixes
- * (docs/design/profile-page-20260830.html).
+ * counts, in that order from the top.
  *
  * Known limit: `note` and the field values are rendered with no mentions, so a
  * mention inside a bio has nothing to resolve against and falls back to

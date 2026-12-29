@@ -3,17 +3,13 @@ import type { JSX } from "@solidjs/web";
 import { css } from "../../styled-system/css";
 import { ghostIconButton } from "./ghost-icon-button";
 
-// Panel enclosure (wireframe: docs/design/timeline-refresh-20260719.html —
-// supersedes the flush-strip and detached-strip interim treatments): a
-// flush strip under the header read as a broken second header on desktop
-// (the header is viewport-wide, the strip column-wide); a detached
-// card-style strip then read as an unrelated card. Containment — one
-// bordered, rounded panel whose top edge is the bar — is what shows the bar
-// and the list belong together. CRITICAL: never `overflow: hidden` here —
+// Panel enclosure (docs/design.md, "A list's controls live in its sticky top
+// bar"): one bordered, rounded panel whose top edge is the bar. Containment
+// is what shows the bar and the list belong together. CRITICAL: never `overflow: hidden` here —
 // clipping the panel would re-scope the bar's `position: sticky` away from
 // the viewport.
 const panel = css({
-  // The plane the rows are drawn on (docs/design/timeline-density.md): the
+  // The plane the rows are drawn on (docs/design.md): the
   // surface belongs to the list as a whole, and a row is a rule on it
   // rather than a card of its own.
   bg: "bg.surface",
@@ -48,7 +44,7 @@ const panel = css({
 
 // Body of the panel: no gap and no padding of its own, so the rules the rows
 // draw run the full width of the panel and the rows carry the 12px inset
-// themselves (docs/design/timeline-density.md). Still a flex column rather
+// themselves (docs/design.md). Still a flex column rather
 // than a plain block: children whose own margins would otherwise collapse
 // through the frameless mobile panel (the pages' error notices) stay
 // inside it.
@@ -95,7 +91,7 @@ const bar = css({
 // Rotates while a refresh is in flight; Panda's built-in `spin` keyframe
 // (bundled by the default preset-panda preset, confirmed in
 // styled-system/tokens) covers it. `_motionReduce` swaps the spin for a
-// static, dimmed icon instead of leaving it running (wireframe).
+// static, dimmed icon instead of leaving it running.
 const refreshIconSpinning = css({
   animation: "spin",
   _motionReduce: {

@@ -35,7 +35,7 @@ import type { TimelineDefinition } from "./timelines";
 // the segment store treats "" as "no id" (src/entities/segments/).
 const statusId = (status: Status): string => status.id ?? "";
 
-// The list's unit of rhythm (docs/design/timeline-density.md): a status is a
+// The list's unit of rhythm (docs/design.md): a status is a
 // full-bleed row on the panel's plane — 12px inset, one hairline underneath —
 // with no frame, radius or gap of its own. The chrome lives here rather than
 // in StatusCard because the thread view frames the same component differently.

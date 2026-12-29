@@ -52,9 +52,9 @@ Akkoma のモダンな Web frontend。静的ファイルとして配布し、イ
       エラーは値のまま UI へ — ADR-0008 amendment)
 - [x] Panda のデザイントークン (パレット、タイポグラフィ、spacing、radius。
       ライトテーマのみ — ダークモードは個人用途につき不採用、
-      根拠は [design/tokens.md](./design/tokens.md))
+      根拠は [design.md](./design.md))
 - [x] 影響が最も大きい 2 つのラフワイヤー: アプリシェルと Status カード
-      ([app-shell](./design/app-shell-20260705.html), [status-card](./design/status-card-20260705.html))
+      (実装後に削除)
 
 学びの目標: OpenAPI 駆動の開発。Akkoma が自身の API をどう公開しているか。
 

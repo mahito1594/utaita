@@ -28,7 +28,7 @@ type Status = components["schemas"]["Status"];
 // so the text starts at the same x whether or not the spine shows and nothing
 // shifts when a row turns read. The same all-rows-get-a-rule technique as the
 // thread's reply rows (ThreadPage.tsx), at 3px instead of 2px. The rest is the
-// timeline's rhythm (docs/design/timeline-density.md): one hairline under each
+// timeline's rhythm (docs/design.md): one hairline under each
 // row on the panel's plane.
 const row = css({
   bg: "bg.surface",
