@@ -2,6 +2,7 @@ import { useBeforeLeave, useLocation } from "@solidjs/router";
 import {
   createContext,
   createRenderEffect,
+  createSignal,
   type ParentProps,
   untrack,
   useContext,
@@ -24,12 +25,25 @@ const targetPathname = (to: string): string =>
   new URL(to, "http://router.invalid").pathname;
 
 // One history entry, as far as retention is concerned. The snapshot stays
-// `unknown` so this module depends on no page's content shape.
-type Frame = { readonly path: string; snapshot: unknown };
+// `unknown` so this module depends on no page's content shape. `canGoBack` is
+// whether the entry below this one is the app's own; it is settled when the
+// entry is made and holds however often the reader comes back onto it.
+type Frame = {
+  readonly path: string;
+  readonly canGoBack: boolean;
+  snapshot: unknown;
+};
+
+// The last navigation the router announced: a push or a replace by its target,
+// a browser traversal by its history delta.
+type Announcement =
+  | { readonly to: string; readonly replace: boolean }
+  | { readonly delta: number };
 
 type RetentionStack = {
   claim: (path: string) => RetentionClaim<unknown>;
   mark: (path: string) => void;
+  canGoBack: () => boolean;
 };
 
 // Every retaining route is mounted under the provider today; the no-op
@@ -38,6 +52,7 @@ type RetentionStack = {
 const RetentionStackContext = createContext<RetentionStack>({
   claim: () => ({ restored: undefined, retain: () => {} }),
   mark: () => {},
+  canGoBack: () => false,
 });
 
 /**
@@ -70,25 +85,38 @@ export const useRetentionFrameMarker = (): ((path: string) => void) => {
 };
 
 /**
+ * Whether a history back from the marked page stays inside the app, for the
+ * page to choose between a back button and a link. Answers for pages that mark
+ * their frame (`useRetentionFrameMarker`), as of the latest mark; a page that
+ * claims one is a place to go back to and draws no back control.
+ *
+ * The preload's `intent` cannot answer this: it describes the navigation, and
+ * a traversal back onto the entry the app was opened on is "native" like any
+ * other. Where the stack does not know the entry (a traversal after a reload)
+ * the answer is no, because a link is a safe way out and a history back may
+ * leave the app.
+ */
+export const useCanGoBack = (): (() => boolean) =>
+  useContext(RetentionStackContext).canGoBack;
+
+/**
  * Pathless layout route holding the reading position of every page the reader
  * still has a history entry for (docs/adr/0004-data-fetching.md).
  *
  * The frames mirror that history, and a page resumes only when the reader
- * pops back onto its entry. A replace is announced like a push and adds a
- * frame too, leaving the overwritten entry's frame behind; a pop truncates
- * past it, which is harmless while no page reached by replace under this
- * provider retains a snapshot. The only such replace is the tab switch under
- * a post (src/pages/thread/WhoListsPage.tsx), which keeps none; the sign-in
- * return leg (src/app/OAuthCallback.tsx) replaces from a route outside this
- * provider, where no frame exists to overwrite. Pushing a path that is
+ * pops back onto its entry. A replace overwrites the frame it leaves, as it
+ * does the entry, and keeps that entry's `canGoBack`; the only one under this
+ * provider is the tab switch under a post (src/pages/thread/WhoListsPage.tsx).
+ * The sign-in return leg (src/app/OAuthCallback.tsx) replaces from a route
+ * outside it, so the page it lands on is the first frame of a new stack, with
+ * the instance's authorize page behind it. Pushing a path that is
  * already in the stack is a fresh visit and starts from the top — the same
  * verdict the router's scroll restoration reaches, which restores nothing
  * for a push, so a resuming push would hand back old content scrolled to the
  * top. Pops
  * truncate the stack down to the frame they land on. Forward entries keep
  * their history slot but lose their frame, so a forward traversal refetches —
- * the safe side of the trade, and the verdict the no-match branch of `enter`
- * reaches for it.
+ * the safe side of the trade.
  *
  * What a frame keeps is a snapshot — content by reference plus whatever
  * verdict rode along with it — and never a live store. A store builds memos,
@@ -106,7 +134,12 @@ export const Retention = (props: ParentProps<{ signedIn: boolean }>) => {
   // store, and written once, when that page goes away. Reactive storage would
   // let a mounted page re-render from content it no longer owns.
   let stack: Frame[] = [];
-  let pushedTo: string | undefined;
+  let announced: Announcement | undefined;
+
+  // The one thing here a mounted page does re-render from. `ownedWrite`
+  // because a page's first mark runs while the page is being created; the
+  // marking effect never reads it, so the write cannot feed back.
+  const [canGoBack, setCanGoBack] = createSignal(false, { ownedWrite: true });
 
   const location = useLocation();
 
@@ -117,8 +150,9 @@ export const Retention = (props: ParentProps<{ signedIn: boolean }>) => {
   // `notifyIfNotBlocked` in node_modules/@solidjs/router/dist/routers/history.js)
   // — or not at all, when the entry carries no depth the delta could be taken
   // from. A memory history traverses without announcing either. A string is
-  // therefore the only positive signal, and "no push was announced"
-  // identifies a pop on both integrations.
+  // therefore the only positive signal of a push, and "no push was announced"
+  // identifies a pop on both integrations. A positive delta does single out a
+  // forward traversal, where the browser gives one.
   //
   // The target is remembered rather than a bare flag because the announcement
   // is not addressed to anyone: a route that claims no frame (a conversation
@@ -127,7 +161,10 @@ export const Retention = (props: ParentProps<{ signedIn: boolean }>) => {
   // answers the question per arrival instead.
   useBeforeLeave((e) => {
     const to = e.to;
-    if (typeof to === "string") pushedTo = targetPathname(to);
+    announced =
+      typeof to === "string"
+        ? { to: targetPathname(to), replace: e.options?.replace === true }
+        : { delta: to };
   });
 
   // Dropping the stack is explicit rather than a consequence of this component
@@ -140,26 +177,41 @@ export const Retention = (props: ParentProps<{ signedIn: boolean }>) => {
   createRenderEffect(
     () => props.signedIn,
     (signedIn) => {
-      if (!signedIn) stack = [];
+      if (signedIn) return;
+      stack = [];
+      setCanGoBack(false);
     },
   );
+
+  const push = (path: string, canGoBack: boolean): Frame => {
+    const frame: Frame = { path, canGoBack, snapshot: undefined };
+    stack.push(frame);
+    return frame;
+  };
 
   const enter = (path: string): Frame => {
     // Untracked: a page claims from its setup, which the router may well run
     // inside a computation — subscribing it to the location would have every
     // navigation rebuild the page.
-    const pushed = pushedTo === untrack(() => location.pathname);
-    pushedTo = undefined;
-    const landing = pushed
-      ? undefined
-      : stack.findLast((frame) => frame.path === path);
-    if (landing === undefined) {
-      // No match on a pop either — a forward traversal, or the first arrival
-      // of the session. Nothing to resume, so this becomes the new top.
-      const frame: Frame = { path, snapshot: undefined };
-      stack.push(frame);
-      return frame;
+    const last = announced;
+    announced = undefined;
+    if (
+      last !== undefined &&
+      "to" in last &&
+      last.to === untrack(() => location.pathname)
+    ) {
+      const replaced = last.replace ? stack.pop() : undefined;
+      return push(path, last.replace ? replaced?.canGoBack === true : true);
     }
+    // A forward traversal lands above where the reader stands, so an older
+    // frame for the same path is not its own.
+    if (last !== undefined && "delta" in last && last.delta > 0) {
+      return push(path, true);
+    }
+    const landing = stack.findLast((frame) => frame.path === path);
+    // The first arrival of the session, or a traversal onto an entry no frame
+    // describes. Nothing to resume, and nothing known to be behind it.
+    if (landing === undefined) return push(path, false);
     stack.length = stack.indexOf(landing) + 1;
     return landing;
   };
@@ -184,8 +236,9 @@ export const Retention = (props: ParentProps<{ signedIn: boolean }>) => {
       value={{
         claim,
         mark: (path) => {
-          enter(path);
+          setCanGoBack(enter(path).canGoBack);
         },
+        canGoBack,
       }}
     >
       {props.children}

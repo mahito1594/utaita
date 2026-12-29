@@ -6,6 +6,7 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { Loading, type ParentProps } from "solid-js";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
+import { Retention } from "../../entities/retention/retention";
 import type { Status } from "../../entities/status/types";
 import { statusPath } from "../../entities/status/url";
 import { renderRoutes } from "../../test/router";
@@ -121,7 +122,8 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
-// Mirrors App.tsx: the thread is a sibling of the timeline routes, and the
+// Mirrors App.tsx: the thread is a sibling of the timeline routes under the
+// retention route, which answers whether Back stays in the app, and the
 // Loading boundary the page's loading state falls into belongs to the layout
 // above it, not to the page.
 const Chrome = (props: ParentProps) => (
@@ -132,12 +134,25 @@ const Chrome = (props: ParentProps) => (
   </>
 );
 
+const RetainingRoutes = (props: ParentProps) => (
+  <Retention signedIn={true}>{props.children}</Retention>
+);
+
 const renderApp = (history = memoryHistory()) =>
   renderRoutes(
     [
-      { path: "/", component: () => <p>Home timeline</p> },
-      { path: "/accounts/:acct", component: () => <p>A profile</p> },
-      { path: "/statuses/:id", component: ThreadPage, preload: preloadThread },
+      {
+        component: RetainingRoutes,
+        children: [
+          { path: "/", component: () => <p>Home timeline</p> },
+          { path: "/accounts/:acct", component: () => <p>A profile</p> },
+          {
+            path: "/statuses/:id",
+            component: ThreadPage,
+            preload: preloadThread,
+          },
+        ],
+      },
     ],
     { history, root: Chrome },
   );
@@ -470,6 +485,41 @@ test("still offers the way back after returning to the post opened from the time
   await userEvent.click(back);
 
   expect(await view.findByText("Home timeline")).toBeInTheDocument();
+});
+
+test("still offers a way home after going back to a directly-opened thread", async () => {
+  // The traversal is an in-app navigation, but the entry it lands on is still
+  // the one the app was opened on.
+  server.use(...threadHandlers(subject, wholeThread));
+  const history = memoryHistory(statusPath(SUBJECT_ID));
+  const { findByText, findByRole, queryByRole } = renderApp(history);
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  await userEvent.click(await findByRole("link", { name: "Open profile" }));
+  expect(await findByText("A profile")).toBeInTheDocument();
+
+  history.back();
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  expect(await findByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+});
+
+test("still offers the way back after going back to a thread opened in-app", async () => {
+  server.use(...threadHandlers(subject, wholeThread));
+  const history = memoryHistory();
+  const { findByText, findByRole } = renderApp(history);
+
+  await userEvent.click(await findByRole("link", { name: "Open thread" }));
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  await userEvent.click(await findByRole("link", { name: "Open profile" }));
+  expect(await findByText("A profile")).toBeInTheDocument();
+
+  history.back();
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  await userEvent.click(await findByRole("button", { name: "Back" }));
+  expect(await findByText("Home timeline")).toBeInTheDocument();
 });
 
 test("renders the failure when the post is not on this instance", async () => {

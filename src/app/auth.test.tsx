@@ -921,9 +921,54 @@ test("the thread the sign-in came back to offers no back out of the app", async 
   expect(queryByRole("button", { name: "Log in" })).not.toBeInTheDocument();
 });
 
+test("going back to the thread the sign-in came back to still offers no back out of the app", async () => {
+  // The app's own route table on the browser's history: the traversal is
+  // announced by its delta here, which a memory history never does.
+  await signIn();
+  sessionStorage.setItem("utaita:return_path", THREAD_PATH);
+  server.use(...threadOk(), ...profileOk());
+  window.history.replaceState(
+    null,
+    "",
+    "/oauth-callback?code=stale&state=stale",
+  );
+  const { findByText, findByRole, findAllByRole, queryByRole } = render(() => (
+    <App />
+  ));
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  const [author] = await findAllByRole("link", { name: /Alice Example/ });
+  await userEvent.click(author as HTMLElement);
+  expect(
+    await findByRole("heading", { name: "Alice Example" }),
+  ).toBeInTheDocument();
+
+  window.history.back();
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  expect(await findByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+});
+
+test("a thread reached by going forward offers the way back", async () => {
+  // Its frame went with the pop below it, but going forward always lands
+  // above an entry of this app.
+  await signIn();
+  server.use(homeTimelineOk(), ...threadOk());
+  window.history.replaceState(null, "", "/");
+  const { findByText, findByRole } = render(() => <App />);
+
+  await userEvent.click(await findByText("Hello from fixture one"));
+  await userEvent.click(await findByRole("button", { name: "Back" }));
+  expect(await findByText("Hello from fixture one")).toBeInTheDocument();
+
+  window.history.forward();
+
+  expect(await findByText("The post that was opened")).toBeInTheDocument();
+  expect(await findByRole("button", { name: "Back" })).toBeInTheDocument();
+});
+
 test("a list under a post the sign-in came back to offers no back out of the app", async () => {
-  // The landing record is keyed by the whole pathname, so the tab segment has
-  // to be part of what the who-lists route asks about (App.tsx).
   await signIn();
   sessionStorage.setItem("utaita:return_path", `${THREAD_PATH}/favourited_by`);
   server.use(
@@ -949,8 +994,8 @@ test("a list under a post the sign-in came back to offers no back out of the app
 });
 
 test("a thread opened after the sign-in has landed still offers the way back", async () => {
-  // The landing is one arrival, not a mode: the record is spent by the
-  // destination it named, and every thread after it is an ordinary push.
+  // Only the entry the sign-in landed on has the authorize page behind it;
+  // every thread after it is an ordinary push.
   await signIn();
   sessionStorage.setItem("utaita:return_path", "/");
   server.use(

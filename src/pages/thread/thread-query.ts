@@ -46,37 +46,25 @@ export const threadQuery = query(
   "thread",
 );
 
-/** What the navigation that first landed on the route decides about the page. */
-export type ThreadArrival = {
-  /** Whether a history back leads anywhere inside the app. */
-  readonly canGoBack: boolean;
-};
-
 /**
- * Warms the thread cache before the route renders, and reads what only the
- * router knows at this point about the navigation that caused it.
+ * Warms the thread cache before the route renders, and records whether the
+ * reader asked for this post, which only the router knows at this point.
  *
  * `intent` is how a browser traversal is told apart from a link tap. Scroll
  * restoration applies to traversals only, and it gives up the moment a scroll
  * it did not make arrives — so on a traversal, scrolling the subject into view
  * would both lose the restored offset and replace it with a different one. A
  * preload is not an arrival at all; everything else is the reader asking for
- * this post, including a first render of the document ("initial"), which is
- * also the one arrival with nothing behind it in this app's history and so the
- * one where a back control has to become a link home.
+ * this post, including a first render of the document ("initial").
  *
  * This runs once per route context, which is not once per arrival: see
  * `takeThreadRequest` (open-thread.ts) for the half of the story that a change
  * of `:id` alone falls into.
  */
-export const preloadThread: RoutePreloadFunc<ThreadArrival> = ({
-  params,
-  intent,
-}) => {
+export const preloadThread: RoutePreloadFunc = ({ params, intent }) => {
   const { id } = params;
   if (id !== undefined) {
     void threadQuery(id);
     if (intent === "navigate" || intent === "initial") requestThread(id);
   }
-  return { canGoBack: intent !== "initial" };
 };

@@ -3,7 +3,6 @@ import {
   createRouter,
   defineRoutes,
   intentPreload,
-  type RoutePreloadFunc,
   useLocation,
 } from "@solidjs/router";
 import { Errored, Loading, type ParentProps, Show } from "solid-js";
@@ -11,12 +10,7 @@ import { css, cx } from "../../styled-system/css";
 import { Retention } from "../entities/retention/retention";
 import { REDIRECT_PATH } from "../entities/session/oauth";
 import { SignInButton } from "../entities/session/SignInButton";
-import {
-  authenticated,
-  logout,
-  takeSignInLanding,
-} from "../entities/session/session";
-import { statusPath } from "../entities/status/url";
+import { authenticated, logout } from "../entities/session/session";
 import { NotificationsPage } from "../pages/notifications/NotificationsPage";
 import { NOTIFICATIONS_PATH } from "../pages/notifications/path";
 import { FollowList } from "../pages/profile/FollowList";
@@ -25,20 +19,14 @@ import { ProfilePage, ProfilePosts } from "../pages/profile/ProfilePage";
 import { preloadProfile } from "../pages/profile/profile-query";
 import { media, posts, postsAndReplies } from "../pages/profile/profile-tabs";
 import { ThreadPage } from "../pages/thread/ThreadPage";
-import {
-  preloadThread,
-  type ThreadArrival,
-} from "../pages/thread/thread-query";
+import { preloadThread } from "../pages/thread/thread-query";
 import {
   ReactionsList,
   WhoList,
   WhoListsPage,
 } from "../pages/thread/WhoListsPage";
 import { boosts, favourites, reactions } from "../pages/thread/who-lists";
-import {
-  preloadWhoLists,
-  type WhoListsArrival,
-} from "../pages/thread/who-lists-query";
+import { preloadWhoLists } from "../pages/thread/who-lists-query";
 import { TimelinePage } from "../pages/timeline/TimelinePage";
 import { TimelineShell } from "../pages/timeline/TimelineShell";
 import { bubble, federated, home, local } from "../pages/timeline/timelines";
@@ -47,29 +35,6 @@ import { ghostIconButton } from "../ui/ghost-icon-button";
 import { outlineButton } from "../ui/outline-button";
 import { LoginScreen } from "./LoginScreen";
 import { OAuthCallback } from "./OAuthCallback";
-
-// The session half of the thread's arrival, composed with the page's own
-// preload here at the route table rather than inside it: a thread the sign-in
-// returned to has no entry of this app behind it
-// (entities/session/session.ts), which is a fact about the arrival, not about
-// the thread.
-const preloadThreadRoute: RoutePreloadFunc<ThreadArrival> = (args) => {
-  const arrival = preloadThread(args);
-  const { id } = args.params;
-  return id !== undefined && takeSignInLanding(statusPath(id))
-    ? { canGoBack: false }
-    : arrival;
-};
-
-// The same for the lists under a post, keyed by the whole path: the tab
-// segment is part of the URL the sign-in returns to, and the landing record
-// answers the arrival it names and no other (session.ts).
-const preloadWhoListsRoute: RoutePreloadFunc<WhoListsArrival> = (args) => {
-  const arrival = preloadWhoLists(args);
-  return takeSignInLanding(args.location.pathname)
-    ? { canGoBack: false }
-    : arrival;
-};
 
 // Single centered column, capped only from `md` up (app-shell wireframe
 // decision); shared by header and main so their edges align. Below `md` the
@@ -317,7 +282,7 @@ const Router = createRouter({
         {
           path: "/statuses/:id",
           component: ThreadPage,
-          preload: preloadThreadRoute,
+          preload: preloadThread,
         },
         // The accounts behind the post's counts, on the same path with the
         // list as a further segment (who-lists.ts). A parent route with
@@ -326,7 +291,7 @@ const Router = createRouter({
         {
           path: "/statuses/:id",
           component: WhoListsPage,
-          preload: preloadWhoListsRoute,
+          preload: preloadWhoLists,
           children: [
             { path: favourites.path, component: FavouritedByList },
             { path: boosts.path, component: RebloggedByList },
