@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // These are the first calls in the app that interpolate a path parameter, so
 // what is pinned here is the request the client actually sends. MSW is the
-// only mock seam (ADR-0009); happy-dom provides the origin the client's
+// only mock seam; happy-dom provides the origin the client's
 // relative baseUrl resolves against.
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";

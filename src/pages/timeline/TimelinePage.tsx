@@ -63,10 +63,11 @@ const errorBox = css({
   fontSize: "sm",
 });
 
-// Errors are ordinary render branches, not exceptions (ADR-0008): a 401 is
-// the timeline's normal answer until auth exists, and a network failure is
-// everyday weather on mobile. This is the full-page rendering for the
-// initial load only — the store still has no content to fall back to.
+// Errors are ordinary render branches, not exceptions
+// (docs/architecture/api-errors.md): a 401 is the timeline's normal answer
+// until auth exists, and a network failure is everyday weather on mobile. This
+// is the full-page rendering for the initial load only — the store still has no
+// content to fall back to.
 const TimelineError = (props: { error: ApiError; onRetry: () => void }) => {
   // Non-reactive switch on purpose — but only sound because the page's
   // <Show keyed> recreates this component whenever the error *value*
@@ -200,13 +201,13 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
   });
 
   // Flattened for both the "is there anything to show yet" checks and the
-  // render itself: a single `<For>` keyed by Status object reference (which
-  // the pure core keeps stable across updates, see
-  // src/entities/segments/segments.ts) means an
-  // `appendOlder`/`applyRefresh` that replaces a *segment* wrapper no longer
-  // recreates the cards inside it — the previous nested `<For each={
-  // segments}>` did, which destroyed the browser's scroll-anchor candidates
-  // and made the viewport jump on every tail load (ADR-0004 amendment).
+  // render itself: a single `<For>` keyed by Status object reference (which the
+  // pure core keeps stable across updates, see
+  // src/entities/segments/segments.ts) means an `appendOlder`/`applyRefresh`
+  // that replaces a *segment* wrapper no longer recreates the cards inside it —
+  // a `<For>` over segments with a `<For>` over cards inside would, which
+  // destroys the browser's scroll-anchor candidates and makes the viewport jump
+  // on every tail load (docs/architecture/data-fetching.md).
   const statuses = () => store.segments().flatMap((segment) => segment.items);
   const lastSegmentIndex = () => store.segments().length - 1;
 
@@ -305,8 +306,8 @@ export const TimelinePage = (props: { timeline: TimelineDefinition }) => {
               <StatusCard status={status} class={statusRowBody} />
             </div>
             {/* A segment boundary *is* a gap (segment model —
-                  src/entities/segments/segments.ts,
-                  ADR-0004 amendment); `gapAfter` only matches the tail id of
+                  src/entities/segments/segments.ts); `gapAfter` only matches
+                  the tail id of
                   a non-last segment — the last segment's boundary is the
                   sentinel instead. */}
             <Show when={gapAfter(status.id)}>

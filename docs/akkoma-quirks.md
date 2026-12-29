@@ -31,25 +31,50 @@ it in place.
 
 ## Sessions and OAuth
 
-- **A Bearer token is mirrored into an httpOnly session cookie, and a request without an
-  `Authorization` header is authenticated by that cookie.**
-  `SetUserSessionIdPlug` stores the token in the session, and `OAuthPlug`
-  falls back to the session's token when neither a parameter nor a header
-  carries one. The app is same-origin in production too, so an "anonymous"
-  request after a logout or a failed revoke would be authenticated. The API
-  client therefore sends `credentials: "omit"` (`src/api/client.ts`). (Akkoma
-  source, 2026-09-19; the cookie surviving on localhost behind the dev proxy
-  was measured 2026-07-06.)
-- The OAuth form posts (`src/api/oauth.ts`) must not omit credentials. The
-  `/oauth/token` response issues a cookie as well (`after_token_exchange`),
-  and `/oauth/revoke` deletes the session only when the cookie's token is the
-  one being revoked (`o_auth_controller.ex`). (Akkoma source, 2026-09-19.)
-- `force_login` on the authorize request takes effect only while the cookie
-  holds a valid token. When the cookie holds only a user, an existing token
-  can be returned with no screen shown. The session cookie has no `max_age`.
-  (Akkoma source, 2026-09-19.)
-- Cancel exists only on the consent screen and is a link to `/`; it never
-  reaches the OAuth callback. (Akkoma source, 2026-09-19.)
+The source facts in this section were read at Akkoma `develop`, commit
+[`a69f0b9e3`](https://akkoma.dev/AkkomaGang/akkoma/src/commit/a69f0b9e3/), on
+2026-11-01, unless an entry says otherwise.
+
+- Akkoma supports exactly the `authorization_code`, `refresh_token`,
+  `password` and `client_credentials` grants. **PKCE is not implemented**:
+  nothing in `o_auth_controller.ex`, `token.ex` or `authorization.ex` handles
+  `code_challenge` or `code_verifier`.
+- `POST /api/v1/apps` requires no authentication (`:skip_auth`), so a client
+  can register itself against whatever instance serves it. An app registered
+  without a scope parameter defaults to `["read"]`.
+- Access tokens effectively never expire: `token_expires_in` defaults to 100
+  years. A leaked token stays valid until it is revoked.
+- **A Bearer token is mirrored into an httpOnly session cookie, and a request
+  without an `Authorization` header is authenticated by that cookie.**
+  `SetUserSessionIdPlug` stores the token in the session on any authenticated
+  API request, and `OAuthPlug` falls back to the session's token when neither
+  a parameter nor a header carries one. The app is same-origin in production
+  too, so an "anonymous" request after a logout or a failed revoke would be
+  authenticated. The API client therefore sends `credentials: "omit"`
+  (`src/api/client.ts`). (Akkoma source, 2026-09-19; the cookie surviving on
+  localhost behind the dev proxy was measured 2026-07-06.)
+- The session cookie (`Plug.Session`) has no `max_age` and lives for the
+  browser session. Exchanging a code at `/oauth/token` writes that token and
+  the user into it (`after_token_exchange`). `/oauth/revoke` drops the token
+  from the cookie only when it is the one being revoked, and never drops the
+  user (`token_revoke`). The OAuth form posts (`src/api/oauth.ts`) therefore
+  must not omit credentials.
+- **`/oauth/authorize` branches on the cookie.**
+  - With a valid token and no `force_login`, it redirects at once with
+    `?access_token=` instead of a code. With `force_login=true` it shows the
+    consent screen.
+  - With only the user left in the cookie, `force_login` is ignored. If this
+    app and user still have an unexpired token and authorization, a code comes
+    back with no screen, and exchanging a spent code returns the most recently
+    updated existing token (`maybe_reuse_token`).
+  - Otherwise, and with no cookie at all, the password form appears.
+- Both authorize forms post the scopes as checkboxes (`_scopes.html.eex`), but
+  the instance's stylesheet hides them (`static-fe/forms.css`), so the reader
+  cannot narrow the grant on the page. A token with less scope than requested
+  still comes back when the instance reissues an existing one, or when the
+  form is posted with boxes unticked by other means.
+- Cancel exists only on the consent screen and is a link to `/`, so no
+  `access_denied` reaches the OAuth callback. The password form has no Cancel.
 
 ## Anonymous requests
 
@@ -87,8 +112,12 @@ it in place.
   the template, so passing an empty string is harmless
   (`src/pages/thread/who-lists-api.ts`).
 - The server appends a "RE:" link in `<span class="quote-inline">` to the
-  `content` of a quote post; the author's source does not contain it. The
-  client removes it only when it draws the quote card.
+  `content` of a quote post; the author's source (`akkoma.source.content`)
+  does not contain it. The client removes it only when it draws the quote
+  card. `quote` nests the full quoted status one level deep, and `quote` and
+  `quote_id` are the fields to trust: a redundant `quoted_status` copy exists
+  only inside the nested object, and there is no `quote_visible`-style flag.
+  (Measured 2026-07-13 on a local self-quote.)
 - **A status's `pinned` is set whoever is asking.** Against the spec's "only
   present when pinnable", `StatusView.pin_data/2` looks at the author's
   `pinned_objects`, not at the viewer, and an anonymous request gets `pinned:
@@ -116,6 +145,13 @@ it in place.
   requested again. (Measured 2026-07-07. How far up a thread a resolve reaches
   is unverified.) One resolve takes about 2.6 seconds. (Measured 2026-08-09,
   two samples.)
+- **A resolve that cannot locate the object falls back to a full-text
+  search for the URI as a plain string**, so `/api/v2/search` can answer with
+  unrelated statuses. `do_search` in `lib/pleroma/search/database_search.ex`
+  calls `fts_search` whenever `maybe_locate_apid` finds nothing. Accept a
+  result only when its `uri` equals the requested one
+  (`src/pages/thread/thread-api.ts`). (Akkoma source, local checkout
+  v3.16.0-455, 2026-12-29.)
 - **The split between `ancestors` and `descendants` in
   `/api/v1/statuses/:id/context` cannot be trusted.** A parent brought in
   later by a resolve lands in the child's `descendants`. The child's
@@ -212,6 +248,11 @@ it in place.
   dot as `_format`, so an acct of the form `user@host.tld` in the last segment
   answers 406. A glob fallback (`/*path`) does not do this. (Measured
   2026-09-16.)
+- **The frontend preference is a cookie, not an account setting.**
+  `PUT /api/v1/akkoma/preferred_frontend` sets a `preferred_frontend` cookie,
+  and the `FrontendStatic` plug serves that frontend in place of `primary`
+  only when the value is listed in `config :pleroma, :frontends, pickable:`.
+  (Akkoma source, local checkout v3.16.0-455, 2026-12-29.)
 - **None of this is visible on localhost**, because the dev proxy serves
   `index.html` for every path. Before using a new prefix, confirm that the
   instance serves `index.html` for it:

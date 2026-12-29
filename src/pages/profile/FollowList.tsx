@@ -71,7 +71,7 @@ export const FollowList = (props: { list: ListDefinition }) => {
   );
   // Unconditional: whether a first page is still owed is the store's state,
   // and a second reading of it here would be free to disagree with it
-  // (ADR-0004 amendment 2026-08-09).
+  // (docs/architecture/data-fetching.md).
   onSettled(() => {
     void store.loadInitial();
   });

@@ -45,9 +45,9 @@ const actions = css({
   flexWrap: "wrap",
 });
 
-// Marked as leaving the app, and secondary to the button beside it: pulling
-// the post into the conversation is the default, and the original is the
-// fallback for when the instance cannot (ADR-0011).
+// Marked as leaving the app, and secondary to the button beside it: pulling the
+// post into the conversation is the default, and the original is the fallback
+// for when the instance cannot (docs/architecture/in-app-navigation.md).
 const externalLink = css({
   fontSize: "xs",
   color: "text.muted",

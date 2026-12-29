@@ -6,7 +6,8 @@ static files and served by the instance itself from
 there is no instance picker.
 
 Supported Akkoma version: **3.19.0** (the committed [openapi.json](./openapi.json)
-was generated from it — see [ADR-0002](./docs/adr/0002-api-client.md)).
+was generated from it — see
+[docs/architecture/api-client.md](./docs/architecture/api-client.md)).
 
 ## Development setup
 
@@ -51,7 +52,7 @@ TypeScript 7), so a spec change triggers the migration tracked in
 
 - Roadmap, unfinished stories and the Icebox (in Japanese): [docs/roadmap.md](./docs/roadmap.md)
 - Akkoma behavior the client works around: [docs/akkoma-quirks.md](./docs/akkoma-quirks.md)
-- Decisions with lasting consequences: [docs/adr/](./docs/adr/)
+- Decisions that span the codebase: [docs/architecture/](./docs/architecture/)
 - How we work: [docs/process.md](./docs/process.md)
 
 ## License

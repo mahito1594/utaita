@@ -29,9 +29,9 @@ export type ThreadFailure = ApiError & {
  * a revalidation that refreshed the context alone would rebuild the tree from a
  * stale subject.
  *
- * The failure is a value, not a rejection (ADR-0008) — which also means a
- * failed thread is cached like any other answer, and retrying is
- * `revalidate(threadQuery.keyFor(id))` rather than calling again.
+ * The failure is a value, not a rejection (docs/architecture/api-errors.md) —
+ * which also means a failed thread is cached like any other answer, and
+ * retrying is `revalidate(threadQuery.keyFor(id))` rather than calling again.
  */
 export const threadQuery = query(
   async (id: string): Promise<Result<Thread, ThreadFailure>> => {

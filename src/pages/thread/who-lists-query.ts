@@ -12,9 +12,9 @@ import {
  * layer under a key of its own per list — the same id means a different list
  * on each of them.
  *
- * The failure is a value, not a rejection (ADR-0008) — which also means a
- * failed list is cached like any other answer, and retrying is
- * `revalidate(...keyFor(id))` rather than calling again.
+ * The failure is a value, not a rejection (docs/architecture/api-errors.md) —
+ * which also means a failed list is cached like any other answer, and retrying
+ * is `revalidate(...keyFor(id))` rather than calling again.
  */
 const favouritedByQuery = query(fetchFavouritedBy, "who-favourites");
 const rebloggedByQuery = query(fetchRebloggedBy, "who-boosts");

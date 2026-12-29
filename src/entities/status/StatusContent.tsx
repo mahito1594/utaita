@@ -14,10 +14,11 @@ type StatusContentProps = {
 };
 
 /**
- * Imperative shell around the content pipeline (ADR-0013): the sanitized,
- * transformed fragment is inserted through a ref — content is static per
- * status, so nothing reactive is lost — and mention navigation is one
- * delegated click listener instead of per-anchor handlers.
+ * Imperative shell around the content pipeline
+ * (docs/architecture/html-sanitizing.md): the sanitized, transformed fragment
+ * is inserted through a ref — content is static per status, so nothing reactive
+ * is lost — and mention navigation is one delegated click listener instead of
+ * per-anchor handlers.
  */
 export const StatusContent = (props: StatusContentProps) => {
   const navigate = useNavigate();
@@ -45,7 +46,8 @@ export const StatusContent = (props: StatusContentProps) => {
       navigate(path);
     } else if (href !== "") {
       // A mention this status doesn't know (e.g. inherited markup quirk):
-      // fall back to the remote profile, external and explicit (ADR-0011).
+      // fall back to the remote profile, external and explicit
+      // (docs/architecture/in-app-navigation.md).
       window.open(href, "_blank", "noopener,noreferrer");
     }
   };

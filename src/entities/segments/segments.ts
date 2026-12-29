@@ -1,7 +1,7 @@
 // The store is a list of segments, newest segment first, each holding a
 // contiguous run of items (also newest-first). A boundary between two
 // segments *is* the gap — there is no separate gap type to keep in sync
-// (ADR-0004 amendment).
+// (docs/architecture/data-fetching.md).
 //
 // Generic over the item type: these functions look at an item only through
 // `idOf` (id equality), never at what it means. `idOf` returning "" marks an

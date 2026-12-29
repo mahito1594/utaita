@@ -2,7 +2,7 @@
 // declare: openapi.json mentions /oauth/token and /oauth/authorize only as
 // security-scheme URLs, not as paths, so the generated client cannot type
 // them. Same-origin, form-encoded, folded into Result like everything else
-// (ADR-0008).
+// (docs/architecture/api-errors.md).
 import { type ApiError, errorMessage } from "./client";
 import { err, ok, type Result } from "./result";
 

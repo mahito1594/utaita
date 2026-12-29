@@ -101,7 +101,7 @@ export const useCanGoBack = (): (() => boolean) =>
 
 /**
  * Pathless layout route holding the reading position of every page the reader
- * still has a history entry for (docs/adr/0004-data-fetching.md).
+ * still has a history entry for (docs/architecture/data-fetching.md).
  *
  * The frames mirror that history, and a page resumes only when the reader
  * pops back onto its entry. A replace overwrites the frame it leaves, as it

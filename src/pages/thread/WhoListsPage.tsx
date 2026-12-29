@@ -390,8 +390,8 @@ export const WhoListsPage = (props: ParentProps) => {
       <div class={headerRow}>
         {/* History back, not a link, whenever there is an entry behind: scroll
             restoration only applies to traversals, so a link would drop the
-            reading position the conversation was left at (ADR-0004
-            amendment). A page opened straight from a link has no such entry,
+            reading position the conversation was left at. A page opened
+            straight from a link has no such entry,
             and the post the list belongs to is where it leads instead. */}
         <Show
           when={canGoBack()}
@@ -462,7 +462,7 @@ export const WhoListsPage = (props: ParentProps) => {
             the app and so holds it until the list exists. A boundary mounted
             with this page would show its fallback and let the navigation
             settle, and a back into a who-list would then have its scroll
-            restored against that one row (ADR-0017). The cost is a direct
+            restored against that one row. The cost is a direct
             arrival, where the layout's fallback hides the heading and the
             tabs too until the list lands. */}
         {props.children}

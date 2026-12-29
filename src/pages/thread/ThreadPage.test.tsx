@@ -17,9 +17,9 @@ import { preloadThread } from "./thread-query";
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
-// repo (ADR-0002 amendment). Ids are 18 characters like real flake ids but
-// deliberately not in time order, because inside a thread the two orders come
-// apart (docs/akkoma-quirks.md).
+// repo (docs/architecture/testing.md). Ids are 18 characters like real flake
+// ids but deliberately not in time order, because inside a thread the two
+// orders come apart (docs/akkoma-quirks.md).
 const status = (fields: {
   id: string;
   body: string;
@@ -74,7 +74,7 @@ const wholeThread: ThreadContext = {
   descendants: [reply, replyToReply, laterReply],
 };
 
-// MSW is the only mock seam (ADR-0009): the real client, toResult, query and
+// MSW is the only mock seam: the real client, toResult, query and
 // tree building all run; only HTTP is simulated.
 const server = setupServer();
 

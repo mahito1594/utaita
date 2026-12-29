@@ -1,7 +1,7 @@
 // The one place credentials and tokens are persisted (localStorage, per
-// ADR-0003). Deliberately a concrete module, not an injected interface:
-// the fetch wrapper and the session shell both import it directly, and
-// tests seed localStorage instead of mocking (ADR-0009).
+// docs/architecture/oauth.md). Deliberately a concrete module, not an injected
+// interface: the fetch wrapper and the session shell both import it directly,
+// and tests seed localStorage instead of mocking.
 //
 // localStorage is origin-scoped, which is load-bearing: each origin
 // (localhost, LAN IP, production host) registers its own OAuth app, so the
@@ -13,7 +13,8 @@ export type AppCredentials = { clientId: string; clientSecret: string };
 const CLIENT_ID = "utaita:client_id";
 const CLIENT_SECRET = "utaita:client_secret";
 // Renamed from Phase 1's "utaita:access_token": tokens under that key were
-// granted `read` only, so they must not count as a session (ADR-0003).
+// granted `read` only, so they must not count as a session
+// (docs/architecture/oauth.md).
 const ACCESS_TOKEN = "utaita:token";
 const LEGACY_ACCESS_TOKEN = "utaita:access_token";
 
@@ -40,8 +41,8 @@ export const saveToken = (token: string): void => {
   localStorage.setItem(ACCESS_TOKEN, token);
 };
 
-// Logout drops the token only. Credentials survive: app registration is
-// once per origin (ADR-0003) and stays valid for the next login.
+// Logout drops the token only. Credentials survive: app registration is once
+// per origin (docs/architecture/oauth.md) and stays valid for the next login.
 export const clearToken = (): void => {
   localStorage.removeItem(ACCESS_TOKEN);
 };

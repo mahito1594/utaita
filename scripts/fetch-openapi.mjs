@@ -1,7 +1,7 @@
 // Fetches the OpenAPI spec from the dev instance and writes it to
 // openapi.json at the repository root. The instance URL comes from
 // DEV_INSTANCE_URL (.env.local, untracked) so no instance-specific value
-// is hardcoded in the repository — see ADR-0002.
+// is hardcoded in the repository — see docs/architecture/api-client.md.
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 

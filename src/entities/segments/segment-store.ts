@@ -25,8 +25,9 @@ export type FetchPage<T> = (
 /**
  * What one applied forward fetch (`refresh` / `loadInitial`) did. Returned
  * rather than left for the caller to read back from `segments()`: a signal
- * write is read back only after the next flush (ADR-0017), so a read right
- * after `await refresh()` would still see the pre-refresh list.
+ * write is read back only after the next flush
+ * (docs/architecture/data-fetching.md), so a read right after `await refresh()`
+ * would still see the pre-refresh list.
  */
 export type RefreshOutcome<T> = {
   /** Items this refresh actually added (post-dedup). */
@@ -81,7 +82,7 @@ export type SegmentStore<T> = {
    * Last forward-fetch failure. While `segments` is empty this is the
    * initial-load error (full-page rendering); once there is content, a
    * later failure here is a refresh failure and must not clear it
-   * (non-destructive per ADR-0004 amendment).
+   * (non-destructive per docs/architecture/data-fetching.md).
    */
   error: Accessor<ApiError | undefined>;
   /**
@@ -140,13 +141,13 @@ export type SegmentStore<T> = {
 };
 
 // Imperative shell (FCIS): plain async functions call the API and hand the
-// result to Unit 1's pure segment functions. No throws (ADR-0008) — every
-// outcome is a `Result` value this module inspects itself. Component-scoped
-// (created inside the page, not a module singleton, per ADR-0004
-// amendment) so a login/logout page transition simply discards and
-// recreates it. What outlives a page transition is the snapshot the
-// retention frame holds (src/entities/retention/retention.tsx), never a
-// live store.
+// result to Unit 1's pure segment functions. No throws
+// (docs/architecture/api-errors.md) — every outcome is a `Result` value this
+// module inspects itself. Component-scoped (created inside the page, not a
+// module singleton, per docs/architecture/data-fetching.md) so a login/logout
+// page transition simply discards and recreates it. What outlives a page
+// transition is the snapshot the retention frame holds
+// (src/entities/retention/retention.tsx), never a live store.
 //
 // `fetchPage` is injected rather than hardcoded to one endpoint: the store's
 // paging logic (segments, gap detection, queued older-fetches) is the same
@@ -244,7 +245,7 @@ export const createSegmentStore = <T>(
 
   // Forward fetch, reused for both the very first load and manual refresh:
   // an empty store has no head to filter with `since_id`, so it degrades to
-  // the param-less initial request (ADR-0004 amendment, "Segment model").
+  // the param-less initial request (docs/architecture/data-fetching.md).
   const refresh = async (): Promise<RefreshOutcome<T> | undefined> => {
     if (refreshInFlight) return undefined;
     refreshInFlight = true;
@@ -388,10 +389,10 @@ export const createSegmentStore = <T>(
     }
   };
 
-  // Extends segment `segmentIndex`'s tail with an older page (`max_id` =
-  // that segment's last item). Reused for both infinite-scroll and gap
-  // fill (ADR-0004 amendment) — the caller (sentinel or gap row) decides
-  // which segment to target. A tail without an id ("") is no cursor.
+  // Extends segment `segmentIndex`'s tail with an older page (`max_id` = that
+  // segment's last item). Reused for both infinite-scroll and gap fill
+  // (docs/architecture/data-fetching.md) — the caller (sentinel or gap row)
+  // decides which segment to target. A tail without an id ("") is no cursor.
   const loadOlder = (
     segmentIndex: number,
   ): Promise<OlderOutcome<T> | undefined> => {

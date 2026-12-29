@@ -3,8 +3,9 @@ import { err, ok, type Result } from "./result";
 import type { paths } from "./schema";
 import { loadToken } from "./token-store";
 
-// API failures are values, not exceptions (ADR-0008). Callers pattern-match
-// on `kind`; 401 surfaces as http(401) and is the UI's business to render.
+// API failures are values, not exceptions (docs/architecture/api-errors.md).
+// Callers pattern-match on `kind`; 401 surfaces as http(401) and is the UI's
+// business to render.
 export type ApiError =
   | { kind: "network"; cause: unknown }
   // `message` is required-but-nullable: it is always computed at

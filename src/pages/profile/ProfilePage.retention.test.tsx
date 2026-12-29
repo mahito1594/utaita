@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // What a profile keeps while the reader is off reading one of its posts, and
-// what it must not keep. Page-level (ADR-0009): the retention stack is only
+// what it must not keep. Page-level: the retention stack is only
 // observable through the page rebuilt on return — the accumulated posts are on
 // screen again, the request log shows nothing was refetched, and the resumed
 // list still pages on from its own tail.
@@ -62,7 +62,7 @@ const currentSentinel = (): FakeIntersectionObserver => {
 };
 
 // Hand-written, anonymized fixtures typed against the generated schema
-// (ADR-0002 amendment).
+// (docs/architecture/testing.md).
 const ALICE_ACCT = "alice@fixture.example";
 
 const alice: Account = {

@@ -8,7 +8,7 @@ export type RenderContentOptions = {
    * True when a quote mini-card is rendered alongside this body: the
    * server-appended `span.quote-inline` ("RE: <link>") duplicates the quoted
    * URL and is stripped. When no card is rendered the span stays as the
-   * fallback link (ADR-0007).
+   * fallback link (QuoteCard.tsx).
    */
   hasQuoteCard: boolean;
 };
@@ -25,7 +25,7 @@ export const renderContent = (
   // Default allowlist minus media/embedding tags: body-authored images are
   // disallowed because emoji <img> elements are inserted after sanitization,
   // and enumerating ALLOWED_TAGS would silently drop future scrubber output
-  // (ADR-0013).
+  // (docs/architecture/html-sanitizing.md).
   const sanitized = DOMPurify.sanitize(html, {
     RETURN_DOM_FRAGMENT: true,
     USE_PROFILES: { html: true },
@@ -101,8 +101,9 @@ const replaceShortcodes = (
 
 const decorateLinks = (fragment: DocumentFragment): void => {
   for (const anchor of fragment.querySelectorAll("a")) {
-    // Mentions navigate in-app via the delegated click handler (ADR-0011);
-    // everything else (external links, hashtags) opens in a new tab.
+    // Mentions navigate in-app via the delegated click handler
+    // (docs/architecture/in-app-navigation.md); everything else (external
+    // links, hashtags) opens in a new tab.
     if (anchor.classList.contains("mention")) continue;
     anchor.setAttribute("target", "_blank");
     anchor.setAttribute("rel", "noopener noreferrer");

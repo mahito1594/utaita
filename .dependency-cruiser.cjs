@@ -1,14 +1,15 @@
-// Enforces the one-way layer direction from ADR-0010 (app → pages →
-// entities → {api, ui}) and ADR-0012. api and ui are both leaves with no
-// dependents of their own, so entities may import ui (a shared UI
-// primitive) the same way it imports api; only the two leaves must not
-// import each other or anything above them. Siblings within a layer stay
-// independent too: no entity imports another entity and no page imports
-// another page (no-entity-sideways, no-page-sideways). Biome cannot do this
-// job: its import rules glob-match the literal import specifier, so a
-// relative `../status/...` between sibling entities is invisible to it.
-// Also enforces dependency hygiene: production code must only import
-// declared production dependencies (not-to-dev-dep below).
+// Enforces the one-way layer direction from
+// docs/architecture/directory-structure.md (app → pages → entities →
+// {api, ui}). api and ui are both leaves with
+// no dependents of their own, so entities may import ui (a shared UI primitive)
+// the same way it imports api; only the two leaves must not import each other
+// or anything above them. Siblings within a layer stay independent too: no
+// entity imports another entity and no page imports another page
+// (no-entity-sideways, no-page-sideways). Biome cannot do this job: its import
+// rules glob-match the literal import specifier, so a relative `../status/...`
+// between sibling entities is invisible to it. Also enforces dependency
+// hygiene: production code must only import declared production dependencies
+// (not-to-dev-dep below).
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -56,7 +57,7 @@ module.exports = {
       name: "no-page-sideways",
       comment:
         "Pages stay independent of each other; what several pages share " +
-        "moves down to entities or ui (ADR-0010). $1 back-references the " +
+        "moves down to entities or ui. $1 back-references the " +
         "page's own folder. Test files are exempt: the retention tests " +
         "mount several pages on one router.",
       severity: "error",

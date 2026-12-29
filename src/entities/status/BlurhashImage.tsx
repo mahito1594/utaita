@@ -2,6 +2,10 @@ import { decode } from "blurhash";
 import { createEffect } from "solid-js";
 import { css } from "../../../styled-system/css";
 
+// `blurhash` is Wolt's reference decoder and has no dependencies of its own.
+// Decoding base83 and the inverse DCT by hand would be bug surface with no
+// gain, which is why this small job gets a runtime dependency.
+//
 // Decode at 32×32 and let CSS stretch it — blurhash output is inherently
 // blurry, so a larger raster only costs CPU (Wolt's own guidance).
 const RASTER = 32;

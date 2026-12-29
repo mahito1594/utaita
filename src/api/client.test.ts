@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Pins toResult's folding of openapi-fetch edge shapes that page tests
-// never exercise. MSW is the only mock seam (ADR-0009); happy-dom provides
+// never exercise. MSW is the only mock seam; happy-dom provides
 // the origin the client's relative baseUrl resolves against.
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";

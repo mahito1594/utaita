@@ -25,8 +25,9 @@ import {
   stateMatches,
 } from "./oauth";
 
-// Flow-level failures (state mismatch, missing registration) are not API
-// errors but still travel as values to the same login screen (ADR-0008).
+// Flow-level failures (state mismatch, missing registration) are not API errors
+// but still travel as values to the same login screen
+// (docs/architecture/api-errors.md).
 export type SessionError = ApiError | { kind: "flow"; message: string };
 
 // sessionStorage, not localStorage: neither the state nonce nor the place to
@@ -41,8 +42,9 @@ const [authenticated, setAuthenticated] = createSignal(
 export { authenticated };
 
 // Signing in is a way forward out of a 401/403 whatever the session says — a
-// stored token the instance no longer honours answers the same way — but out
-// of a 404 only while there is no session to explain it (ADR-0015).
+// stored token the instance no longer honours answers the same way — but out of
+// a 404 only while there is no session to explain it
+// (docs/architecture/anonymous-access.md).
 export const offersSignIn = (error: ApiError): boolean =>
   error.kind === "http" &&
   (error.status === 401 ||
@@ -59,8 +61,8 @@ export const cancelSignIn = (): void => sessionStorage.removeItem(STATE_KEY);
 
 const redirectUri = (): string => window.location.origin + REDIRECT_PATH;
 
-// Registration happens at most once per origin (ADR-0003); afterwards the
-// stored credentials are reused for every login.
+// Registration happens at most once per origin (docs/architecture/oauth.md);
+// afterwards the stored credentials are reused for every login.
 const ensureCredentials = async (): Promise<
   Result<AppCredentials, SessionError>
 > => {
@@ -175,7 +177,8 @@ export const completeLogin = async (
   if (!grantsReadWrite(scope)) {
     // Awaited and revoked so that a retry from a cookie holding only the user
     // cannot be handed this same token back. A stored session stays as is: a
-    // failed re-sign-in must not break one that works (ADR-0003).
+    // failed re-sign-in must not break one that works
+    // (docs/architecture/oauth.md).
     const revoked = await revokeToken({
       clientId,
       clientSecret,
@@ -207,7 +210,7 @@ export const completeLogin = async (
   // The exchange just moved the instance's session cookie to the new token,
   // so revoking the older ones cannot end that session. From a cookie holding
   // only the user, though, the instance can hand back the stored token itself
-  // (ADR-0003), and that one is the session.
+  // (docs/architecture/oauth.md), and that one is the session.
   // `current`, not `before`: the token to revoke is the one this save drops.
   if (current !== undefined && current !== access_token)
     void revokeToken({ clientId, clientSecret, token: current });

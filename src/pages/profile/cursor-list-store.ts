@@ -50,9 +50,9 @@ export type CursorListStore<T> = {
  *
  * Deliberately not the timeline's store: segments, gap markers and refresh
  * exist there because a timeline grows at the front while the reader is in it
- * (ADR-0004 amendment). These lists have no front to grow from — nothing
- * refreshes them and nothing streams into them — so a run of items and one
- * cursor is the whole model.
+ * (docs/architecture/data-fetching.md). These lists have no front to grow from
+ * — nothing refreshes them and nothing streams into them — so a run of items
+ * and one cursor is the whole model.
  *
  * Created per mounted list and never reset by hand: a different account, tab
  * or side gets a different store because the route recreates the component
@@ -62,7 +62,7 @@ export type CursorListStore<T> = {
  * popping back onto this history entry left behind; what outlives the page is
  * that snapshot, never a live store (src/entities/retention/retention.tsx).
  * Whether a first page is still owed after that is this store's own business,
- * not a condition the page re-derives (ADR-0004 amendment 2026-08-09).
+ * not a condition the page re-derives (docs/architecture/data-fetching.md).
  */
 export const createCursorListStore = <T extends { id?: string }>(
   fetchPage: (maxId?: string) => Promise<Result<T[], ApiError>>,

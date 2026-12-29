@@ -16,7 +16,8 @@ working generator ([#120](https://github.com/mahito1594/utaita/issues/120)).
   [docs/akkoma-quirks.md](docs/akkoma-quirks.md)
 - How we work (phase lifecycle, rule of three, which language and file to
   edit): @docs/process.md
-- Decisions with lasting consequences: [docs/adr/](docs/adr/)
+- Decisions that span the codebase, one topic per file:
+  [docs/architecture/](docs/architecture/)
 - Bugs and story-less debt (a refactor, a missing guard): GitHub issues.
   They do not need to stay in sync with the code's checkbox state, so they
   live outside the repository
@@ -61,7 +62,7 @@ Only the ones with a gotcha; the rest are ordinary `package.json` scripts.
   ([docs/design.md](docs/design.md)).
 - Commit messages carry the "why" of a change.
 
-## Testing agreements ([ADR-0009](docs/adr/0009-testing-strategy.md))
+## Testing agreements ([docs/architecture/testing.md](docs/architecture/testing.md))
 
 - Mock only at the HTTP boundary, via MSW. No interface/DI indirection for
   testability; wanting a hand-written mock means pure logic should be

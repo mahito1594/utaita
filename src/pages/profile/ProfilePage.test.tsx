@@ -63,7 +63,7 @@ class FakeIntersectionObserver {
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
-// repo (ADR-0002 amendment).
+// repo (docs/architecture/testing.md).
 const ALICE_ACCT = "alice@fixture.example";
 const BOB_ACCT = "bob";
 
@@ -118,7 +118,7 @@ const fullPage: Status[] = Array.from({ length: 40 }, (_, i) => {
 });
 const fullPageTailId = fullPage.at(-1)?.id;
 
-// MSW is the only mock seam (ADR-0009): tests exercise the real client,
+// MSW is the only mock seam: tests exercise the real client,
 // toResult, and page rendering; only HTTP is simulated.
 //
 // The Posts tab asks `/statuses` for its pinned strip as well as for the list

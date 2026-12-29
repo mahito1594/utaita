@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Card-behavior tests through the timeline page (ADR-0009: observable
+// Card-behavior tests through the timeline page (observable
 // behavior at page level; the pipeline internals are covered in
 // entities/status/content.test.ts under jsdom).
 import { useParams } from "@solidjs/router";

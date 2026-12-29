@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The decision logic behind a card-wide tap, tested directly rather than only
-// through the page that mounts it (ADR-0009). A DOM is here because the input
+// through the page that mounts it. A DOM is here because the input
 // *is* a DOM event — real elements and real dispatch, no mocks.
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { opensThread, requestThread, takeThreadRequest } from "./open-thread";

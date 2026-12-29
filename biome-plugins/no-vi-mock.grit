@@ -1,0 +1,15 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// Ban module mocks: tests mock only at the HTTP boundary, with MSW
+// (docs/architecture/testing.md). Wanting to mock a module means pure logic
+// should be extracted and tested on its own instead. `vi.spyOn` and `vi.fn`
+// stay allowed: they stand in for browser APIs the test DOM lacks.
+`vi.$fn($args)` where {
+  $fn <: or {
+    `mock`,
+    `doMock`,
+    `importMock`
+  },
+  register_diagnostic(span=$fn, message="Module mocks are banned; mock at the HTTP boundary with MSW (docs/architecture/testing.md).")
+}

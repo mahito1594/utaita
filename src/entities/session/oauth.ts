@@ -1,11 +1,12 @@
 // Functional core of the OAuth flow: URL building and callback parsing as
-// pure functions (tested with plain Vitest, no DOM, ADR-0009). Storage and
+// pure functions (tested with plain Vitest, no DOM). Storage and
 // navigation side effects live in session.ts.
 
 export const REDIRECT_PATH = "/oauth-callback";
 
-// Register once with the full scope set (registration carries no capability
-// by itself), request tokens with only what the current phase uses (ADR-0003).
+// Register once with the full scope set (registration carries no capability by
+// itself), request tokens with only what the current phase uses
+// (docs/architecture/oauth.md).
 export const REGISTRATION_SCOPES = "read write follow push";
 const TOKEN_SCOPE = "read write";
 
@@ -27,7 +28,7 @@ export const buildAuthorizeUrl = (params: {
 
 // A reissued token or a form posted with scopes unticked can grant less than
 // was requested; a token without both is not a session this app supports
-// (ADR-0003).
+// (docs/architecture/oauth.md).
 export const grantsReadWrite = (scope: string): boolean => {
   const granted = new Set(scope.split(/\s+/));
   return granted.has("read") && granted.has("write");
@@ -53,9 +54,10 @@ export const parseCallbackParams = (search: string): CallbackParams => {
   return { kind: "invalid" };
 };
 
-// CSRF mitigation: without PKCE (Akkoma doesn't implement it, ADR-0003) the
-// state round-trip is the one cheap defense against login CSRF. A missing
-// value on either side is a mismatch, never a pass.
+// CSRF mitigation: without PKCE (Akkoma doesn't implement it,
+// docs/architecture/oauth.md) the state round-trip is the one cheap defense
+// against login CSRF. A missing value on either side is a mismatch, never a
+// pass.
 export const generateState = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");

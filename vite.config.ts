@@ -2,8 +2,8 @@ import solid from "@solidjs/vite-plugin";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
-  // Loaded without the VITE_ prefix on purpose: the value is used only
-  // here, server-side, and must never reach the client bundle (ADR-0006).
+  // Loaded without the VITE_ prefix on purpose: the instance URL is used
+  // only here, by the dev server's proxy, and stays out of the client bundle.
   // Destructured: satisfies both noPropertyAccessFromIndexSignature (no dot
   // access on an index signature) and Biome's useLiteralKeys (no bracket).
   const env = loadEnv(mode, process.cwd(), "");

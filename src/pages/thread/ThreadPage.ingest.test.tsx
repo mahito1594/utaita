@@ -17,7 +17,7 @@ import type { ThreadContext } from "./thread-api";
 import { preloadThread } from "./thread-query";
 
 // Hand-written, anonymized fixtures typed against the generated schema
-// (ADR-0002 amendment); ids are 18 characters like real flake ids.
+// (docs/architecture/testing.md); ids are 18 characters like real flake ids.
 const SUBJECT_ID = "110000000000000002";
 const PARENT_ID = "110000000000000009";
 const PARENT_APID = "https://remote.example/objects/abc";
@@ -593,7 +593,8 @@ test("says so when the instance answers but does not have the post", async () =>
   expect(contextRequests).toHaveLength(1);
   expect(await findByText("The post that was opened")).toBeInTheDocument();
 
-  // The way out of the app stays a marked, secondary affordance (ADR-0011).
+  // The way out of the app stays a marked, secondary affordance
+  // (docs/architecture/in-app-navigation.md).
   const external = await findByRole("link", { name: "External source" });
   expect(external).toHaveAttribute("href", PARENT_APID);
   expect(external).toHaveAttribute("target", "_blank");

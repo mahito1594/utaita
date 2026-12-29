@@ -9,7 +9,7 @@ paying for itself, delete it.
 
 - [ ] Curate the phase's stories in [roadmap.md](./roadmap.md); define
       the phase's done condition
-- [ ] Record any open design questions as ADR drafts
+- [ ] Record any open design questions as GitHub issues
 
 ### Iteration (one session ≈ one story)
 
@@ -28,7 +28,7 @@ paying for itself, delete it.
 - [ ] Check the phase's done condition in roadmap.md, and delete the
       stories that are done
 - [ ] Retrospective: what worked, what to change in this file
-- [ ] Promote decisions worth keeping into ADRs
+- [ ] Write decisions worth keeping into [architecture/](./architecture/)
 - [ ] Check that the root `CLAUDE.md` still matches reality (commands, docs
       pointers, agreements)
 - [ ] Write up learnings as a blog post (link indexed privately, not in-repo)
@@ -44,20 +44,21 @@ paying for itself, delete it.
 - Exception — duplicated knowledge is centralized from day one: API shapes
   (the types in `src/api/schema.d.ts`), design tokens, auth header
   injection. Divergence there is a bug, not tolerable duplication.
-- Testing: see [ADR-0009](./adr/0009-testing-strategy.md).
+- Testing: see [architecture/testing.md](./architecture/testing.md).
 
 ## Language convention
 
 [roadmap.md](./roadmap.md) is written in Japanese, because it is where
 planning happens and it has no English copy to keep in step. Everything else
-(ADRs, this file, `CLAUDE.md`, READMEs, the other files under `docs/`) is in
+(this file, `CLAUDE.md`, READMEs, the other files under `docs/`) is in
 English; discussion happens in chat, and only the outcome is recorded.
 
 ## Where things get written down
 
 | Kind | Place | Example |
 | --- | --- | --- |
-| Decisions with lasting consequences | [adr/](./adr/) | Testing strategy: happy-dom + MSW (ADR-0009) |
+| Decisions that span the codebase | [architecture/](./architecture/) | Testing strategy: happy-dom + MSW |
+| Decisions local to one module | That module's leading comment | Quote cards stop at depth 1 |
 | Standing rules agents follow every session | root `CLAUDE.md` | "Mock only at the HTTP boundary"; semantic-tokens-only rule |
 | Unfinished stories, acceptance criteria, Icebox | [roadmap.md](./roadmap.md) | Phase done conditions |
 | Akkoma behavior that differs from its spec | [akkoma-quirks.md](./akkoma-quirks.md) | `limit` is clamped to 40 |

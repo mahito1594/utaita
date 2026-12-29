@@ -13,8 +13,8 @@ const gapRow = css({
   py: "3",
   borderBottomWidth: "1px",
   borderColor: "border.default",
-  // Never a scroll-anchor candidate (ADR-0004 amendment): this row is
-  // created/destroyed as gaps open and close, so anchoring to it would
+  // Never a scroll-anchor candidate (docs/architecture/data-fetching.md): this
+  // row is created/destroyed as gaps open and close, so anchoring to it would
   // slide the viewport. Anchoring should always land on a content row, whose
   // DOM the flat `<For>` keeps stable.
   overflowAnchor: "none",

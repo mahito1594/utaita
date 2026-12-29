@@ -43,9 +43,9 @@ class FakeIntersectionObserver {
 
 // Hand-written, anonymized fixtures typed against the generated schema — the
 // type system vouches for their shape, and no real instance data enters the
-// repo (ADR-0002 amendment). Newest-first (descending ids), like every real
-// page — flake IDs are lexicographically comparable, and a newer status
-// carries a larger id (docs/akkoma-quirks.md).
+// repo (docs/architecture/testing.md). Newest-first (descending ids), like
+// every real page — flake IDs are lexicographically comparable, and a newer
+// status carries a larger id (docs/akkoma-quirks.md).
 const statuses: Status[] = [
   {
     id: "110000000000000002",
@@ -82,11 +82,12 @@ const newerStatus = (id: string, content: string): Status => ({
   },
 });
 
-// A full 40-item page: exactly at the server's clamp, which is how the
-// store decides a refresh result "may have a gap" behind it (ADR-0004
-// amendment). Newest-first (descending ids), like every real page and
-// the segment model's invariant — Unit 3's gap tests reuse this fixture, and
-// an ascending page would mask ordering bugs in appendOlder/applyRefresh.
+// A full 40-item page: exactly at the server's clamp, which is how the store
+// decides a refresh result "may have a gap" behind it
+// (docs/architecture/data-fetching.md). Newest-first (descending ids), like
+// every real page and the segment model's invariant — Unit 3's gap tests reuse
+// this fixture, and an ascending page would mask ordering bugs in
+// appendOlder/applyRefresh.
 const fullPage: Status[] = Array.from({ length: 40 }, (_, i) => {
   const suffix = 39 - i;
   return newerStatus(
@@ -95,7 +96,7 @@ const fullPage: Status[] = Array.from({ length: 40 }, (_, i) => {
   );
 });
 
-// MSW is the only mock seam (ADR-0009): tests exercise the real client,
+// MSW is the only mock seam: tests exercise the real client,
 // toResult, and page rendering; only HTTP is simulated.
 const server = setupServer();
 
@@ -209,7 +210,7 @@ test("refresh prepends newer statuses ahead of the existing ones", async () => {
 
 test("a refresh prepend keeps existing cards' DOM identity intact (scroll-anchor proxy)", async () => {
   // happy-dom has no layout, so scroll anchoring itself can't be observed
-  // here (ADR-0004 amendment); DOM identity survives
+  // here (docs/architecture/data-fetching.md); DOM identity survives
   // *because* an unchanged Status object reference
   // (src/entities/segments/segments.ts keeps refs
   // stable through applyRefresh) keeps its own DOM node in the flat `<For>`
@@ -322,9 +323,10 @@ test("a scroll-triggered sentinel loads and appends an older page", async () => 
 
 test("a tail append keeps existing cards' DOM identity intact (scroll-anchor proxy)", async () => {
   // Same reasoning as the refresh-prepend identity test above, but for the
-  // sentinel path: the tail append is exactly the case that used to slide
-  // the viewport (the sentinel row was the only stable anchor candidate
-  // once `appendOlder` replaced the segment wrapper — ADR-0004 amendment).
+  // sentinel path: the tail append is exactly the case that used to slide the
+  // viewport (the sentinel row was the only stable anchor candidate once
+  // `appendOlder` replaced the segment wrapper —
+  // docs/architecture/data-fetching.md).
   const olderStatus = newerStatus("109999999999999999", "Older fixture status");
   server.use(
     http.get("*/api/v1/timelines/home", ({ request }) => {

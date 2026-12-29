@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Page-level tests of the auth flow: real App composition (Router, gate,
-// callback, header injection), only HTTP simulated via MSW (ADR-0009).
+// callback, header injection), only HTTP simulated via MSW.
 import { query } from "@solidjs/router";
 import { cleanup, render, waitFor, within } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
@@ -354,7 +354,7 @@ test("first login registers the app and heads to authorize", async () => {
 test("login with stored credentials skips registration", async () => {
   // No /api/v1/apps handler is registered on purpose: with
   // onUnhandledFrame "error", a re-registration attempt fails this test.
-  // Registration is once per origin, then reused (ADR-0003).
+  // Registration is once per origin, then reused (docs/architecture/oauth.md).
   seedCredentials();
   const { findByRole, findByText } = render(() => <App />);
 
@@ -468,7 +468,8 @@ test("a sign-in started from a deep link comes back to it", async () => {
 
 test("a sign-in this tab started exchanges the code even with a token already stored", async () => {
   // A 401 does not clear the stored token, so the reader who signs in again
-  // gets here with the expired one still in localStorage (ADR-0015).
+  // gets here with the expired one still in localStorage
+  // (docs/architecture/anonymous-access.md).
   await signIn();
   sessionStorage.setItem("utaita:oauth_state", "nonce-2");
   let exchangedCode: string | undefined;
@@ -768,7 +769,7 @@ test("a re-sign-in whose old token cannot be revoked still succeeds", async () =
 
 test("a re-sign-in handed the stored token back does not revoke it", async () => {
   // A cookie holding only the user makes the instance reissue its newest
-  // token for this app, which is the stored one (ADR-0003).
+  // token for this app, which is the stored one (docs/architecture/oauth.md).
   await signIn();
   localStorage.setItem("utaita:access_token", "tok-legacy");
   sessionStorage.setItem("utaita:oauth_state", "nonce-2");
